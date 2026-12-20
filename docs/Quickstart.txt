@@ -1,0 +1,13 @@
+Branch 1.0.0 for Windows x64
+
+Extract the archive to a folder you control. Open Branch.exe as a normal user. No setup, account or additional runtime is required for storage tools. This build is unsigned.
+
+Branch indexes accessible file metadata across available drives. The first scan takes time. A cached index opens on later launches while a fresh scan runs. Press F5 to refresh.
+
+Press Ctrl + K and choose Scan this PC. Under Extra copies, check the files you want to recycle. Select all marks eligible extras only. Choose Review and compare the full paths marked Keep and Recycle. Cancel leaves everything as it was. Confirm only if you recognize every selection. Cancel any Windows offer to permanently delete. The Recycle Bin still occupies disk space.
+
+The checks compare file contents. Identical copies can still be required by other software. Synced changes may affect other devices. Keep independent backups. Inactive and Old downloads are suggestions based on timestamps, not proof of disuse.
+
+Ctrl + F searches the current folder. Ctrl + J shows supported chatbot outputs. Ctrl + I opens Ask Branch. Local search and cleanup do not require cloud AI. Other questions use an optional, separately installed Codex CLI. Read the notice and preview before sending anything sensitive.
+
+Local data is stored under %LOCALAPPDATA%\Branch. Closing the app ends its file watchers. Remove the program folder to uninstall. Remove the local data folder separately to clear the index and appearance settings.

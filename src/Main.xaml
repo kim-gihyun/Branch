@@ -1,0 +1,138 @@
+<Window x:Class="Main" xmlns:local="clr-namespace:" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Branch   •   Storage explorer" Width="1370" Height="850" MinWidth="940" MinHeight="610" WindowStartupLocation="CenterScreen" Background="{DynamicResource Paper}" Foreground="{DynamicResource Ink}" FontFamily="pack://application:,,,/Branch;component/#Inter Branch 16pt, Segoe UI" FontSize="13" UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal">
+<Window.Resources>
+<FontFamily x:Key="Face">pack://application:,,,/Branch;component/#Inter Branch 16pt, Segoe UI</FontFamily>
+<Style TargetType="ScrollBar">
+<Setter Property="Background" Value="Transparent"/><Setter Property="Width" Value="11"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+<Grid Background="{TemplateBinding Background}">
+<Track x:Name="PART_Track" IsDirectionReversed="True">
+<Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0"/></Track.DecreaseRepeatButton>
+<Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border CornerRadius="3" Margin="2" Background="{DynamicResource Rim}" MinHeight="6"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+<Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0"/></Track.IncreaseRepeatButton>
+</Track></Grid>
+<ControlTemplate.Triggers><Trigger Property="Orientation" Value="Horizontal"><Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/></Trigger></ControlTemplate.Triggers>
+</ControlTemplate></Setter.Value></Setter>
+<Style.Triggers><Trigger Property="Orientation" Value="Horizontal"><Setter Property="Height" Value="11"/><Setter Property="Width" Value="Auto"/></Trigger></Style.Triggers></Style>
+
+<Style TargetType="ToolTip">
+<Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Background" Value="{DynamicResource Glow}"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToolTip">
+<Border CornerRadius="8" Padding="12,8" Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Rim}" BorderThickness="1"><ContentPresenter/></Border>
+</ControlTemplate></Setter.Value></Setter></Style>
+<Style TargetType="ContextMenu">
+<Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ContextMenu">
+<Border CornerRadius="8" Background="{DynamicResource Glow}" BorderBrush="{DynamicResource Rim}" BorderThickness="1" Padding="5"><StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle"/></Border>
+</ControlTemplate></Setter.Value></Setter></Style>
+<Style TargetType="MenuItem">
+<Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="MenuItem">
+<Border Name="Item" Background="Transparent" Padding="8,7,13,7" CornerRadius="8"><DockPanel>
+<TextBlock Name="Tick" Width="20" FontFamily="Segoe MDL2 Assets" Text="&#xE73E;" Opacity="0"/><ContentPresenter ContentSource="Header"/></DockPanel></Border>
+<ControlTemplate.Triggers>
+<Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Item" Property="Background" Value="{DynamicResource Selection}"/></Trigger>
+<Trigger Property="IsChecked" Value="True"><Setter TargetName="Tick" Property="Opacity" Value="1"/></Trigger>
+</ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+<Style TargetType="Button"><Setter Property="HorizontalContentAlignment" Value="Center"/>
+<Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="12,8"/><Setter Property="BorderBrush" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Background" Value="Transparent"/><Setter Property="FontWeight" Value="Normal"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+<Border CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+<Grid><Border Name="hover" CornerRadius="8"/><ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/></Grid>
+</Border>
+<ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="hover" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+<Trigger Property="IsPressed" Value="True"><Setter TargetName="hover" Property="Background" Value="{DynamicResource Pressed}"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource BlueInk}"/></Trigger>
+<Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".38"/></Trigger>
+</ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+</Style>
+<Style TargetType="ListBoxItem">
+<Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Cursor" Value="Hand"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border Name="row" CornerRadius="8" Margin="8,1" Background="Transparent" Padding="10,9"><ContentPresenter/></Border>
+<ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="row" Property="Background" Value="{DynamicResource Hover}"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter TargetName="row" Property="Background" Value="{DynamicResource Selection}"/></Trigger></ControlTemplate.Triggers>
+</ControlTemplate></Setter.Value></Setter>
+</Style>
+</Window.Resources>
+<Grid>
+<local:Sky x:Name="SkyField" IsHitTestVisible="False"/>
+<Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+<Border Name="Rail" Width="188" Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" Padding="10,14,10,10">
+<DockPanel>
+<StackPanel DockPanel.Dock="Top" Name="Brand" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,1,4,26">
+<Border Name="Mark"/><TextBlock Name="Wordmark" Text="Branch" FontWeight="SemiBold" FontSize="19" Margin="7,0,0,0" VerticalAlignment="Center"/>
+</StackPanel>
+<StackPanel DockPanel.Dock="Bottom">
+<Button Name="Trash" Height="37" Foreground="{DynamicResource Secondary}"/>
+<Button Name="Theme" Height="37" Foreground="{DynamicResource Secondary}"/>
+<Border Height="1" Margin="4,10,4,14" Background="{DynamicResource Line}"/>
+<Button Name="AskButton" Height="39" FontWeight="SemiBold" Foreground="{DynamicResource Inverse}" Background="{DynamicResource Primary}"/>
+</StackPanel>
+<StackPanel>
+<TextBlock Name="PlacesLabel" Text="Places" FontSize="12" Foreground="{DynamicResource Secondary}" Margin="11,0,0,7" FontWeight="SemiBold"/>
+<StackPanel Name="Places"/>
+<Border Height="1" Margin="6,17,6,17" Background="{DynamicResource Line}"/>
+<TextBlock Name="ToolsLabel" Text="Library" FontSize="12" Foreground="{DynamicResource Secondary}" Margin="11,0,0,7" FontWeight="SemiBold"/>
+<Button Name="StorageTools" Height="37"/>
+<Button Name="Chats" Height="37"/>
+<Button Name="Choose" Height="37"/>
+</StackPanel>
+</DockPanel></Border>
+<Grid Grid.Column="1"><Grid.RowDefinitions><RowDefinition Height="56"/><RowDefinition/><RowDefinition Height="32"/></Grid.RowDefinitions>
+<Border Name="TrailPanel" Grid.Row="0" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="7,0,12,0">
+<DockPanel>
+<Button Name="Back" ToolTip="Back (Alt + Left)"/><Button Name="Up" ToolTip="Parent folder (Alt + Up)"/>
+<Button Name="Refresh" DockPanel.Dock="Right" ToolTip="Refresh (F5)"/>
+<StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"><Ellipse Name="Dot" Width="8" Height="8" Fill="{DynamicResource Jade}"/><TextBlock Name="State" Foreground="{DynamicResource Secondary}" FontSize="12" MaxWidth="228" TextTrimming="CharacterEllipsis" Margin="8,0,12,0"/></StackPanel>
+<ScrollViewer Name="TrailScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"><StackPanel Name="Trail" Orientation="Horizontal"/></ScrollViewer>
+</DockPanel></Border>
+<Grid Name="StoragePanel" Grid.Row="1">
+<Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="5"/><ColumnDefinition Width=".53*" MinWidth="363" MaxWidth="710"/></Grid.ColumnDefinitions>
+<Border><Grid Name="MapSurface" ClipToBounds="True">
+<Grid.RowDefinitions><RowDefinition Height="60"/><RowDefinition/><RowDefinition Height="57"/></Grid.RowDefinitions>
+<DockPanel Margin="22,0,16,0" VerticalAlignment="Center">
+<StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button Name="LayoutMode" BorderBrush="{DynamicResource Line}" Background="{DynamicResource Glass}" Foreground="{DynamicResource Ink}" Margin="0,0,8,0" Padding="13,7"/>
+<Border Background="{DynamicResource Glass}" CornerRadius="8" BorderBrush="{DynamicResource Line}" BorderThickness="1"><StackPanel Orientation="Horizontal"><Button Name="Previous" ToolTip="Previous branches"/><TextBlock Name="PageLabel" VerticalAlignment="Center" FontSize="12"/><Button Name="Next" ToolTip="Next branches"/></StackPanel></Border></StackPanel>
+<TextBlock Name="MapTitle" FontSize="18" FontWeight="SemiBold" FontFamily="{DynamicResource Face}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+</DockPanel>
+<ScrollViewer Name="View" Background="Transparent" Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" PanningMode="Both"><Canvas Name="Map"/></ScrollViewer><Canvas Name="Sparks" Grid.Row="1" IsHitTestVisible="False" ClipToBounds="True"/>
+<DockPanel Grid.Row="2" Margin="22,0,20,0" VerticalAlignment="Center">
+<Border DockPanel.Dock="Right" Background="{DynamicResource Glass}" CornerRadius="8" BorderThickness="1" BorderBrush="{DynamicResource Rim}"><StackPanel Orientation="Horizontal"><Button Name="Minus"/><Button Name="Fit" ToolTip="Fit map to window"/><Button Name="Plus"/></StackPanel></Border>
+<TextBlock Name="Hint" Foreground="{DynamicResource Secondary}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+</DockPanel>
+</Grid></Border>
+<GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent" Width="5"/>
+<Border Grid.Column="2" Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0"><Grid>
+<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<StackPanel Margin="15,14,15,0">
+<DockPanel><Button Name="ShowFolder" DockPanel.Dock="Right" ToolTip="Open folder in Explorer"/><Button Name="RecycleFolder" DockPanel.Dock="Right" ToolTip="Recycle this folder" Foreground="{DynamicResource Danger}"/>
+<TextBlock Name="Heading" FontWeight="SemiBold" FontSize="20" FontFamily="{DynamicResource Face}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/></DockPanel>
+<TextBlock Name="Stats" Margin="0,4,0,15" FontSize="12" Foreground="{DynamicResource Secondary}" TextWrapping="Wrap"/>
+<Border CornerRadius="8" Background="{DynamicResource Field}" Padding="12,9"><DockPanel>
+<TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE721;" VerticalAlignment="Center" Margin="0,0,10,0"/>
+<Button Name="Clear" DockPanel.Dock="Right" Padding="3,0" Content="×"/>
+<Grid><TextBlock Name="Placeholder" Foreground="{DynamicResource Secondary}" Text="Search files and folders" IsHitTestVisible="False"/><TextBox CaretBrush="{DynamicResource BlueInk}" SelectionBrush="{DynamicResource Selection}" Foreground="{DynamicResource Ink}" Name="Search" Background="Transparent" BorderThickness="0" Padding="0"/></Grid>
+</DockPanel></Border>
+<DockPanel Margin="0,9,0,6"><Button Name="Sort" DockPanel.Dock="Right" Padding="4,7" FontSize="12" Foreground="{DynamicResource BlueInk}"/>
+<Border Background="{DynamicResource Field}" CornerRadius="8" Padding="3" HorizontalAlignment="Left"><StackPanel Orientation="Horizontal"><Button Name="AllFiles" Padding="9,5" FontSize="12" Content="All files"/><Button Name="Here" Padding="9,5" FontSize="12" Content="Direct"/><Button Name="Folders" Padding="9,5" FontSize="12" Content="Folders"/></StackPanel></Border>
+</DockPanel>
+</StackPanel>
+<Grid Grid.Row="1">
+<ListBox Background="Transparent" Foreground="{DynamicResource Ink}" Name="Rows" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True" VirtualizingPanel.ScrollUnit="Pixel">
+<ListBox.ItemTemplate><DataTemplate>
+<Grid>
+<Grid.ColumnDefinitions><ColumnDefinition Width="45"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+<Border Background="{Binding Tint}" CornerRadius="8" Width="37" Height="36" HorizontalAlignment="Left"><TextBlock Text="{Binding Kind}" FontSize="11" Foreground="{Binding Ink}" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center"/></Border>
+<StackPanel Grid.Column="1" Margin="3,0,8,0" ToolTip="{Binding Full}"><TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Detail}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Secondary}" FontSize="12" Margin="0,3,0,0"/></StackPanel>
+<TextBlock Grid.Column="2" Text="{Binding Size}" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold"/>
+</Grid></DataTemplate></ListBox.ItemTemplate></ListBox>
+<TextBlock Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="{DynamicResource Secondary}"/>
+</Grid>
+<Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Line}" Padding="14,10">
+<DockPanel><Button Name="Remove" DockPanel.Dock="Right" Foreground="{DynamicResource Danger}" Background="{DynamicResource DangerTint}"/><Button Name="Reveal" Background="{DynamicResource Glass}" DockPanel.Dock="Right" Margin="0,0,7,0"/><TextBlock Name="ResultCount" VerticalAlignment="Center" Foreground="{DynamicResource Secondary}" TextTrimming="CharacterEllipsis" FontSize="12"/></DockPanel>
+</Border>
+</Grid></Border></Grid>
+<Border Name="InfoPanel" Grid.Row="2" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="25,0"><DockPanel VerticalAlignment="Center"><TextBlock DockPanel.Dock="Right" Name="Drive" FontSize="12" Foreground="{DynamicResource Secondary}"/><TextBlock Name="Status" Foreground="{DynamicResource Secondary}" FontSize="12" TextTrimming="CharacterEllipsis"/></DockPanel></Border>
+<local:ChatFiles x:Name="Library" Grid.RowSpan="3" Visibility="Collapsed"/>
+<local:SpaceDesk x:Name="Desk" Grid.RowSpan="3" Visibility="Collapsed"/></Grid>
+<Border Name="AskHost" Grid.Column="2" Visibility="Collapsed" HorizontalAlignment="Right" Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Rim}" BorderThickness="1,0,0,0"/>
+</Grid></Grid></Window>
+
+

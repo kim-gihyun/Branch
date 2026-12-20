@@ -1,0 +1,32 @@
+<Window x:Class="ConfirmCopies" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Review duplicate files" Width="830" Height="650" MinWidth="580" MinHeight="420" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+ Background="{DynamicResource Paper}" Foreground="{DynamicResource Ink}" FontSize="13" UseLayoutRounding="True">
+<Grid Margin="24,20,24,18">
+<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<TextBlock Text="Review duplicate files" FontSize="23" FontWeight="SemiBold"/>
+<TextBlock Grid.Row="1" Name="Totals" FontWeight="SemiBold" FontSize="15" Margin="0,12,0,5" TextWrapping="Wrap"/>
+<TextBlock Grid.Row="2" Name="Explanation" TextWrapping="Wrap" Foreground="{DynamicResource Secondary}" LineHeight="18" Margin="0,0,0,14"/>
+<Border Grid.Row="3" Background="{DynamicResource Surface}" CornerRadius="10" BorderBrush="{DynamicResource Line}" BorderThickness="1">
+<ListBox Name="Manifest" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Ink}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel">
+<ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
+<Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><ContentPresenter/></ControlTemplate></Setter.Value></Setter>
+</Style></ListBox.ItemContainerStyle>
+<ListBox.ItemTemplate><DataTemplate>
+<Border Name="Row" Padding="14,10" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
+<Grid><Grid.ColumnDefinitions><ColumnDefinition Width="78"/><ColumnDefinition/><ColumnDefinition Width="83"/></Grid.ColumnDefinitions>
+<TextBlock Text="{Binding Label}" Name="ActionLabel" FontWeight="SemiBold" Foreground="{DynamicResource Danger}"/>
+<TextBlock Grid.Column="1" Text="{Binding PathText}" TextWrapping="Wrap" LineHeight="18"/>
+<TextBlock Grid.Column="2" Text="{Binding SizeText}" HorizontalAlignment="Right" Foreground="{DynamicResource Secondary}"/>
+</Grid></Border>
+<DataTemplate.Triggers><DataTrigger Binding="{Binding Retained}" Value="True">
+<Setter TargetName="Row" Property="Background" Value="{DynamicResource JadeTint}"/>
+<Setter TargetName="ActionLabel" Property="Foreground" Value="{DynamicResource JadeInk}"/>
+</DataTrigger></DataTemplate.Triggers>
+</DataTemplate></ListBox.ItemTemplate>
+</ListBox></Border>
+<TextBlock Grid.Row="4" TextWrapping="Wrap" Foreground="{DynamicResource Secondary}" LineHeight="18" Margin="0,14,0,14" Text="Check every path. Synced changes can affect other devices. Space is reclaimed after you empty the Recycle Bin. Cancel if Windows offers permanent deletion."/>
+<StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right">
+<Button x:Name="CancelChoice" IsCancel="True" Content="Cancel" BorderBrush="{DynamicResource Rim}" Padding="18,9" Margin="0,0,10,0"/>
+<Button x:Name="Approve" FontWeight="SemiBold" Padding="18,9" Background="{DynamicResource DangerTint}" Foreground="{DynamicResource Danger}"/>
+</StackPanel></Grid></Window>

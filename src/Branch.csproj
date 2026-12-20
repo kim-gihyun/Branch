@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup>
+<OutputType>WinExe</OutputType>
+<TargetFramework>net10.0-windows</TargetFramework>
+<UseWPF>true</UseWPF>
+<RuntimeIdentifier>win-x64</RuntimeIdentifier>
+<PublishSingleFile>true</PublishSingleFile>
+<SelfContained>false</SelfContained>
+<DebugType>none</DebugType>
+<Version>1.0.0</Version>
+<Authors>Branch contributors</Authors>
+<Company>Branch contributors</Company>
+<Description>Local storage explorer and duplicate file review for Windows.</Description>
+<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+<PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
+<Deterministic>true</Deterministic>
+<ApplicationIcon>Branch.ico</ApplicationIcon>
+<EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer>
+</PropertyGroup>
+<ItemGroup><Resource Include="Inter400.ttf;Inter600.ttf;Inter700.ttf;Inter-OFL.txt"/></ItemGroup></Project>

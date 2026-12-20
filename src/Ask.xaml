@@ -8,7 +8,9 @@
 <Button Name="ClearChat" DockPanel.Dock="Right" Content="Clear" Padding="8,4" Foreground="{DynamicResource Secondary}"/>
 <TextBlock FontFamily="{DynamicResource Face}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center">Ask Branch</TextBlock>
 </DockPanel>
-<TextBlock Text="Local file search   ·   ChatGPT explanations" FontSize="12" Foreground="{DynamicResource BlueInk}" Margin="0,0,0,12"/>
+<Button Name="Agent" Padding="10,6" Margin="0,4,0,10" Background="{DynamicResource Field}" Foreground="{DynamicResource BlueInk}" HorizontalContentAlignment="Stretch" FontSize="13" AutomationProperties.Name="Choose explanation agent">
+<DockPanel><TextBlock DockPanel.Dock="Right" Text="⌄" Margin="7,0,0,0"/><TextBlock DockPanel.Dock="Left" Text="Agent" Foreground="{DynamicResource Secondary}" Margin="0,0,10,0"/><TextBlock Name="AgentName" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right"/></DockPanel>
+</Button>
 <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="11,9" CornerRadius="8">
 <StackPanel>
 <TextBlock Name="ItemName" TextTrimming="CharacterEllipsis" FontSize="15" FontWeight="SemiBold"/>
@@ -26,7 +28,7 @@
 <Border Name="Inspection" Background="{DynamicResource Paper}" BorderBrush="{DynamicResource Rim}" BorderThickness="1" Padding="9" Visibility="Collapsed">
 <DockPanel>
 <Button DockPanel.Dock="Bottom" Name="Done" Content="Back to chat" Foreground="{DynamicResource BlueInk}"/>
-<TextBlock DockPanel.Dock="Top" FontWeight="SemiBold" Margin="0,0,0,7" Text="Context for a ChatGPT question"/>
+<TextBlock DockPanel.Dock="Top" FontWeight="SemiBold" Margin="0,0,0,7" Text="Selected details and question"/>
 <TextBox Name="PreviewText" IsReadOnly="True" Background="Transparent" Foreground="{DynamicResource Ink}" BorderThickness="0" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" FontSize="13"/>
 </DockPanel></Border>
 </Grid>

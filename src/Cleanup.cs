@@ -38,7 +38,7 @@ sealed class SpaceReport
     public string Summary => $"{Copies.Count:N0} extra copies · {Entry.Format(Savings)} estimated savings\n{Old.Count:N0} other inactive files · {Entry.Format(Possible)} to review";
 }
 
-static class Cleanup
+static partial class Cleanup
 {
     static readonly HashSet<string> excluded = new(StringComparer.OrdinalIgnoreCase){
         "Windows","Program Files","Program Files (x86)","ProgramData","AppData","Recovery","System Volume Information",
@@ -122,100 +122,6 @@ static class Cleanup
     }
     static bool Downloads(string path) => path.Contains(@"\Downloads\", StringComparison.OrdinalIgnoreCase);
     static bool Package(Finding f) => Downloads(f.Full) && packages.Contains(Path.GetExtension(f.Full));
-    public static SpaceReport Analyze(IEnumerable<string> roots, long minimum, int days, Action<string> report, CancellationToken ct)
-    {
-        var result = new SpaceReport { Scope = string.Join("   ", roots) };
-        var cutoff = DateTime.UtcNow.AddDays(-days);
-        var bySize = new Dictionary<long, List<Finding>>();
-        var dirs = new Stack<string>(roots);
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        void Progress(string s) { if (clock.ElapsedMilliseconds > 220) { report(s); clock.Restart(); } }
-        foreach (var root in roots) if (!Safe(root, true)) throw new IOException("The requested location is not a local review location.");
-        while (dirs.TryPop(out var path))
-        {
-            ct.ThrowIfCancellationRequested();
-            try
-            {
-                foreach (var x in new DirectoryInfo(path).EnumerateFileSystemInfos())
-                {
-                    ct.ThrowIfCancellationRequested();
-                    if (Restricted(x.FullName, x.Name, x.Attributes)) { result.Skipped++; continue; }
-                    if (x is DirectoryInfo) { dirs.Push(x.FullName); continue; }
-                    var file = (FileInfo)x;
-                    result.Visited++;
-                    if ((result.Visited & 1023) == 0) Progress($"Checking dates and sizes  ·  {result.Visited:N0} files");
-                    if (file.Length < minimum || file.Length == 0) continue;
-                    var f = new Finding { Full = file.FullName, Bytes = file.Length, Stamp = file.LastWriteTimeUtc, Access = file.LastAccessTimeUtc, Created = file.CreationTimeUtc };
-                    if (!bySize.TryGetValue(f.Bytes, out var list)) bySize[f.Bytes] = list = new();
-                    list.Add(f);
-                }
-            }
-            catch (Exception e) when (Expected(e)) { result.Skipped++; }
-        }
-        var buffer = new byte[262144];
-        int compared = 0, eligible = bySize.Values.Where(g => g.Count > 1).Sum(g => g.Count);
-        var reserved = new HashSet<Finding>();
-        IEnumerable<List<Finding>> Group(List<Finding> files, bool sample)
-        {
-            var grouped = new Dictionary<string, List<Finding>>();
-            foreach (var f in files)
-            {
-                ct.ThrowIfCancellationRequested();
-                if (sample || f.Bytes <= 262144) compared++;
-                Progress($"Comparing {compared:N0} of {eligible:N0}  ·  {result.Copies.Count:N0} extra copies found");
-                try
-                {
-                    using var stream = Open(f, true);
-                    var digest = Hash(stream, buffer, ct, sample);
-                    if (!sample) f.Digest = digest;
-                    if (!grouped.TryGetValue(digest, out var group)) grouped[digest] = group = new();
-                    group.Add(f);
-                }
-                catch (Exception e) when (Expected(e))
-                {
-                    result.Skipped++; reserved.Add(f);
-                }
-            }
-            return grouped.Values.Where(g => g.Count > 1);
-        }
-        foreach (var list in bySize.Values.Where(g => g.Count > 1).OrderByDescending(g => g[0].Bytes))
-        {
-            IEnumerable<List<Finding>> candidates = list[0].Bytes > 262144 ? Group(list, true) : new[] { list };
-            foreach (var sample in candidates) foreach (var group in Group(sample, false))
-            {
-                var keep = group.OrderBy(x => Downloads(x.Full)).ThenByDescending(x => x.Access).ThenBy(x => x.Full.Length).ThenBy(x => x.Full, StringComparer.OrdinalIgnoreCase).First();
-                result.Groups++;
-                foreach (var f in group)
-                {
-                    reserved.Add(f);
-                    if (f == keep) continue;
-                    f.Keeper = keep; result.Copies.Add(f);
-                }
-            }
-        }
-        foreach (var group in bySize.Values) foreach (var f in group)
-        {
-            ct.ThrowIfCancellationRequested();
-            if (reserved.Contains(f) || f.Access.Year < 1980 || f.Created.Year < 1980 || f.Stamp.Year < 1980 ||
-               f.Created > cutoff || f.Stamp > cutoff || f.Access > cutoff) continue;
-            try
-            {
-                Progress($"Checking inactive files  ·  {result.Old.Count:N0} found");
-                if (!Safe(f.Full, false, true)) throw new IOException();
-                using var h = File.OpenHandle(f.Full, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-                f.Allocated = Check(h, f);
-                f.LowReuse = Package(f); result.Old.Add(f);
-            }
-            catch (Exception e) when (Expected(e)) { result.Skipped++; }
-        }
-        foreach (var drive in result.Copies.GroupBy(f => f.Volume))
-        {
-            bool fixedDrive = Fixed(drive.First().Full);
-            foreach (var f in drive) f.Eligible = fixedDrive;
-        }
-        result.Old.Sort((x, y) => y.Bytes.CompareTo(x.Bytes));
-        return result;
-    }
     internal static Entry AsEntry(Finding f)
     {
         var file = new Entry { Full = f.Full, Bytes = f.Bytes, Stamp = f.Stamp, Count = 1 };

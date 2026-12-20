@@ -40,3 +40,43 @@ Check(!invoked, "declining submits no changes");
 try { await all.Execute(_ => true, _ => invoked = true, null, new CancellationToken(true)); }
 catch (OperationCanceledException) { }
 Check(!invoked, "canceling verification submits no changes");
+
+Check(Agents.ParseClaude("""{"result":"OK","is_error":false}""") == "OK", "Claude response");
+Check(Agents.ParseClaude("""{"result":"error","is_error":true}""") == null, "Claude errors stay out of chat");
+var psi = new System.Diagnostics.ProcessStartInfo();
+psi.Environment["ANTHROPIC_API_KEY"] = "fixture";
+Agents.ConfigureClaude(psi);
+Check(!psi.Environment.ContainsKey("ANTHROPIC_API_KEY") && psi.ArgumentList[psi.ArgumentList.IndexOf("--tools") + 1] == "" &&
+    psi.ArgumentList.Contains("--no-session-persistence"), "Claude explanation settings");
+Check(Agents.IsModel("Ollama · example") && !Agents.IsModel(Agents.Search), "Ollama choice isolated from search");
+Check(UpdateEngine.ParseTag("v1.2.3") == new Version(1, 2, 3), "stable version accepted");
+Check(new[] { "v1.2.0-beta", "1.0.0", "v1.2.0/extra", "v1.2", "v1.2.3.4", "v01.2.3" }.All(s => UpdateEngine.ParseTag(s) == null), "invalid update tags rejected");
+var fixture = Directory.CreateTempSubdirectory("branch-scan-");
+try
+{
+    for (int i = 1; i <= 32; i++)
+    {
+        var nested = fixture.CreateSubdirectory($"folder-{i}/nested");
+        File.WriteAllBytes(Path.Combine(nested.FullName, "data.bin"), new byte[i]);
+        File.WriteAllBytes(Path.Combine(nested.Parent.FullName, "empty.bin"), Array.Empty<byte>());
+    }
+    var tree = Entry.Scan(fixture, default);
+    Check(tree.Count == 64 && tree.Bytes == 528 && tree.Dirs.Count == 32 && tree.Skipped == 0, "parallel scan totals");
+    Check(tree.Dirs.First().Bytes == 32 && tree.Dirs.Last().Bytes == 1 && tree.All().Count() == 64, "nested folder order and contents");
+    rejected = false;
+    try { Entry.Scan(fixture, new CancellationToken(true)); }
+    catch (OperationCanceledException) { rejected = true; }
+    Check(rejected, "scan cancellation");
+}
+finally { fixture.Delete(true); }
+if (args.Length == 3)
+{
+    using var exe = File.OpenRead(args[0]);
+    string signature = File.ReadAllText(args[1]);
+    var version = Version.Parse(args[2]);
+    Check(UpdateEngine.Verify(exe, version, signature), "release signed with pinned key");
+    exe.Position = 0;
+    Check(!UpdateEngine.Verify(exe, new Version(version.Major, version.Minor, version.Build + 1), signature), "substituted version rejected");
+    using var other = new MemoryStream(new byte[] { 1, 2, 3 });
+    Check(!UpdateEngine.Verify(other, version, signature), "substituted executable rejected");
+}

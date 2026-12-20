@@ -10,7 +10,7 @@ using System.Windows.Threading;
 
 class Program
 {
-    [STAThread] static void Main() => global::Main.MainEntry();
+    [STAThread] static void Main() { if (!UpdateEngine.LaunchCached()) global::Main.MainEntry(); }
 }
 public partial class Main
 {

@@ -1,6 +1,8 @@
-Branch 1.0.0 for Windows x64
+Branch 1.1.0 for Windows x64
 
-Extract the archive to a folder you control. Open Branch.exe as a normal user. No setup, account or additional runtime is required for storage tools. This build is unsigned.
+Extract the archive to a folder you control. Open Branch.exe as a normal user. No setup, account or additional runtime is required for storage tools. This build has no Windows Authenticode certificate.
+
+Choose Updates > Automatic updates to download verified releases from GitHub in the background. Reopen Branch to run the latest verified version. Check now performs a one-time check and download.
 
 Branch indexes accessible file metadata across available drives. The first scan takes time. A cached index opens on later launches while a fresh scan runs. Press F5 to refresh.
 
@@ -8,6 +10,6 @@ Press Ctrl + K and choose Scan this PC. Under Extra copies, check the files you 
 
 The checks compare file contents. Identical copies can still be required by other software. Synced changes may affect other devices. Keep independent backups. Inactive and Old downloads are suggestions based on timestamps, not proof of disuse.
 
-Ctrl + F searches the current folder. Ctrl + J shows supported chatbot outputs. Ctrl + I opens Ask Branch. Local search and cleanup do not require cloud AI. Other questions use an optional, separately installed Codex CLI. Read the notice and preview before sending anything sensitive.
+Ctrl + F searches the current folder. Ctrl + J shows supported chatbot outputs. Ctrl + I opens Ask Branch. Local search and cleanup do not require cloud AI. Use Agent to choose your signed-in Codex or Claude Code CLI, an installed Ollama model, or Search only. Cloud requests count toward your own usage. Changing agents clears the conversation and sample. Read the notice and preview before sending anything sensitive.
 
-Local data is stored under %LOCALAPPDATA%\Branch. Closing the app ends its file watchers. Remove the program folder to uninstall. Remove the local data folder separately to clear the index and appearance settings.
+Local data is stored under %LOCALAPPDATA%\Branch. Closing the app ends its file watchers. Remove the program folder to uninstall. Remove the local data folder separately to clear the index, digest cache, downloaded updates and settings.

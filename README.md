@@ -7,10 +7,16 @@ A Windows storage explorer that maps folders by size, finds duplicate files and 
 ## Run on Windows x64
 
 1. Download **Branch-win-x64.zip** from the repository's Releases page. The source archive is for development.
-2. Extract the zip and open **Branch.exe** as a normal user. The portable build includes the .NET desktop runtime. It is unsigned.
+2. Extract the zip and open **Branch.exe** as a normal user. The portable build includes the .NET desktop runtime. The executable has no Windows Authenticode certificate.
 3. Wait for the first index to finish. On later launches, Branch opens the cached map while refreshing the index.
 
 To check a downloaded release, run `Get-FileHash .\Branch-win-x64.zip -Algorithm SHA256` in PowerShell and compare the result with the release's `SHA256SUMS.txt`.
+
+## Updates
+
+Version 1.0 users need to install the new portable build once. In the sidebar choose **Updates → Automatic updates** to opt in, or **Check now** for one download. Branch checks GitHub at launch and every 24 hours while open. It verifies the publisher signature over the version and executable digest before accepting an update. Close and reopen the portable app to use the new release. Keep launching the same shortcut.
+
+If a download fails, keep using your current copy. Cached releases stay under `%LOCALAPPDATA%\Branch\Updates`. To revert to the original portable build, turn off automatic checks, close Branch and clear the cached versions. Source builds do not redirect to cached versions when launched through the .NET SDK.
 
 ## Review duplicates
 
@@ -33,11 +39,18 @@ Equal content does not make two paths interchangeable. Software may need both. K
 | Ctrl + F | Search within the current folder or active view |
 | Ctrl + K | Open Storage review and search all indexed drives |
 | Ctrl + J | Browse local outputs from supported Claude, Codex and Antigravity folders |
-| Ctrl + I | Open Ask Branch for local search commands or optional ChatGPT explanations |
+| Ctrl + I | Open Ask Branch for local search commands or optional AI explanations |
 | Alt + Left / Alt + Up | Return to the previous location or open the parent |
 | F5 | Refresh the storage map or chatbot library |
 
-Try **find duplicates**, **show my largest files**, **find .pdf files**, or **find files I haven't opened in 90 days**. Recognized searches run locally. Other questions require a separately installed Codex CLI signed in with your own account. Check the send notice before submitting. See [Privacy](PRIVACY.md).
+Try **find duplicates**, **show my largest files**, **find .pdf files**, or **find files I haven't opened in 90 days**. Recognized searches run locally. For explanations, choose **Agent** at the top of Ask Branch. Changing agents clears the prior chat and attached sample. Branch remembers your choice.
+
+- **ChatGPT via Codex** uses your signed-in Windows Codex CLI and your allowance.
+- **Claude Code** needs a current Claude Code CLI signed into your own account.
+- **Ollama** lets you choose an installed model from the Ollama server on this computer.
+- **Search only** keeps explanation requests off and needs no AI software.
+
+There is no automatic fallback between agents. Check the send notice before submitting. See [Privacy](PRIVACY.md).
 
 **Inactive** checks access, modification and creation dates. **Old downloads** highlights installers and archives within that list. Windows and other software can update access times, and timestamps can be incomplete. These lists do not predict future use.
 
@@ -53,6 +66,8 @@ dotnet run --project src/Branch.csproj -c Release
 ```
 
 For a portable build, run `./build.ps1` from PowerShell. It runs the synthetic checks and creates `dist/Branch-win-x64.zip` and `dist/SHA256SUMS.txt`. A first build requires access to NuGet for runtime packs. The Windows workflow checks builds without publishing releases.
+
+To publish updates, the maintainer runs `./build.ps1 -SignRelease` in PowerShell 7 with the matching Windows CNG key. Publish `Branch-win-x64.zip`, `Branch-win-x64.sig` and `SHA256SUMS.txt` from that build as assets of a stable GitHub release tagged `vX.Y.Z`. The signing key stays outside the repo. A fork must set its own repository and public key in `src/UpdateEngine.cs` before distributing an independent update channel. Keep the signing account available for future releases. Changing the trusted key requires a transition build signed with the original key or a new manual installation.
 
 The screenshots use fictional paths and sample file sizes. [Release notes](CHANGELOG.md) cover the current version.
 

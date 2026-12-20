@@ -123,7 +123,7 @@ public partial class Main : Window
             else if (key == Key.Delete && Rows.IsKeyboardFocusWithin) Recycle(Selected);
             else if (key == Key.Enter && Rows.IsKeyboardFocusWithin) OpenSelected(); else return; e.Handled = true;
         };
-        Header(); Polish(); SetupAsk(); SetupDesk();
+        Header(); Polish(); SetupAsk(); SetupDesk(); SetupUpdates();
         timer.Tick += (_, _) => Tick();
         Loaded += (_, _) =>
         {

@@ -97,6 +97,7 @@ public partial class Main
         Item(Trash, "\uE74D", "Recycle Bin"); Item(Choose, "\uE8DA", "Open folder");
         Item(StorageTools, "\uE9D9", "Storage review"); StorageTools.ToolTip = "Storage review (Ctrl + K)";
         Item(Chats, "\uE8BD", "Chatbots"); Chats.ToolTip = "Chatbot outputs (Ctrl + J)";
+        Item(Updates, "\uE895", updateLabel);
         Item(Theme, Palette.Dark ? "\uE706" : "\uE708", Palette.Dark ? "Light mode" : "Dark mode");
         Item(AskButton, "\uEA80", "Ask Branch"); AskButton.ToolTip = "Ask Branch (Ctrl + I)";
     }

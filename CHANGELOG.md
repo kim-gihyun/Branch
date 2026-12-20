@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.1.0
+
+- Choose Codex, Claude Code, a local Ollama model, or search only in Ask Branch.
+- Opt in to verified updates from GitHub. Reopen Branch to use a downloaded release.
+- Scan folders in parallel, compare file samples concurrently and cache unchanged content hashes for repeat scans.
+- Keep full duplicate checks and the confirmation step before recycling.
+
 ## 1.0.0
 
 - Explore a radial storage map or switch to a tree view.

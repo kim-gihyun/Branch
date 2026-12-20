@@ -1,3 +1,4 @@
+param([switch]$SignRelease)
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
@@ -31,6 +32,23 @@ try {
     Compress-Archive -LiteralPath ($include | ForEach-Object { Join-Path $target $_ }) -DestinationPath $bundle -Force
     $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $bundle).Hash.ToLowerInvariant()
     "$hash  Branch-win-x64.zip" | Set-Content -Encoding Ascii (Join-Path $out 'SHA256SUMS.txt')
+    if ($SignRelease) {
+        $keyName = 'Branch.GitHub.Release.1'
+        if (![System.Security.Cryptography.CngKey]::Exists($keyName)) { throw 'Release signing key not available on this account.' }
+        $key = [System.Security.Cryptography.CngKey]::Open($keyName)
+        $signer = [System.Security.Cryptography.ECDsaCng]::new($key)
+        try {
+            $exe = Join-Path $target 'Branch.exe'
+            $version = ([version](Get-Item $exe).VersionInfo.FileVersion).ToString(3)
+            $digest = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+            $payload = [Text.Encoding]::ASCII.GetBytes("Branch-win-x64" + [char]10 + $version + [char]10 + $digest + [char]10)
+            $signature = $signer.SignData($payload, [System.Security.Cryptography.HashAlgorithmName]::SHA256)
+            $sig = Join-Path $out 'Branch-win-x64.sig'
+            [Convert]::ToBase64String($signature) | Set-Content -Encoding Ascii $sig
+            dotnet run --project tests/Checks.csproj -c Release --no-build -- $exe $sig $version
+            if ($LASTEXITCODE) { throw 'Update signature check failed.' }
+        } finally { $signer.Dispose(); $key.Dispose() }
+    }
     Write-Output $bundle
 } finally {
     Pop-Location

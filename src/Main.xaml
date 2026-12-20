@@ -56,19 +56,20 @@
 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
 <Border Name="Rail" Width="188" Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" Padding="10,14,10,10">
 <DockPanel>
-<StackPanel DockPanel.Dock="Top" Name="Brand" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,1,4,26">
+<StackPanel DockPanel.Dock="Top" Name="Brand" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,1,4,15">
 <Border Name="Mark"/><TextBlock Name="Wordmark" Text="Branch" FontWeight="SemiBold" FontSize="19" Margin="7,0,0,0" VerticalAlignment="Center"/>
 </StackPanel>
 <StackPanel DockPanel.Dock="Bottom">
 <Button Name="Trash" Height="37" Foreground="{DynamicResource Secondary}"/>
+<Button Name="Updates" Height="35" Foreground="{DynamicResource Secondary}"/>
 <Button Name="Theme" Height="37" Foreground="{DynamicResource Secondary}"/>
-<Border Height="1" Margin="4,10,4,14" Background="{DynamicResource Line}"/>
+<Border Height="1" Margin="4,7,4,9" Background="{DynamicResource Line}"/>
 <Button Name="AskButton" Height="39" FontWeight="SemiBold" Foreground="{DynamicResource Inverse}" Background="{DynamicResource Primary}"/>
 </StackPanel>
 <StackPanel>
 <TextBlock Name="PlacesLabel" Text="Places" FontSize="12" Foreground="{DynamicResource Secondary}" Margin="11,0,0,7" FontWeight="SemiBold"/>
 <StackPanel Name="Places"/>
-<Border Height="1" Margin="6,17,6,17" Background="{DynamicResource Line}"/>
+<Border Height="1" Margin="6,10,6,10" Background="{DynamicResource Line}"/>
 <TextBlock Name="ToolsLabel" Text="Library" FontSize="12" Foreground="{DynamicResource Secondary}" Margin="11,0,0,7" FontWeight="SemiBold"/>
 <Button Name="StorageTools" Height="37"/>
 <Button Name="Chats" Height="37"/>

@@ -70,37 +70,8 @@ class Entry
     }
     public static bool Link(FileAttributes a) => (a & FileAttributes.ReparsePoint) != 0;
     public static Entry Scan(DirectoryInfo d, CancellationToken ct, Entry parent = null)
-    {
-        var t = new Entry { Parent = parent, Full = d.FullName, Dirs = new(), Files = new() };
-        try
-        {
-            if (Link(d.Attributes)) throw new IOException("Select a local folder that isn't a link or cloud placeholder.");
-            t.Stamp = d.LastWriteTimeUtc;
-            foreach (var f in d.EnumerateFileSystemInfos())
-            {
-                ct.ThrowIfCancellationRequested();
-                try
-                {
-                    if (Snapshot.IsIndex(f.FullName)) continue;
-                    if (Link(f.Attributes) && f is DirectoryInfo) { t.Skipped++; continue; }
-                    if (f is DirectoryInfo sub)
-                    {
-                        var child = Scan(sub, ct, t);
-                        t.Dirs.Add(child); t.Count += child.Count; t.Bytes += child.Bytes; t.Skipped += child.Skipped;
-                    }
-                    else
-                    {
-                        var file = new Entry { Parent = t, Label = f.Name, Bytes = ((FileInfo)f).Length, Stamp = f.LastWriteTimeUtc, Count = 1 };
-                        Interlocked.Increment(ref Seen); t.Files.Add(file); t.Count++; t.Bytes += file.Bytes;
-                    }
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { t.Skipped++; }
-            }
-        }
-        catch (Exception ex) when (parent != null && ex is IOException or UnauthorizedAccessException) { t.Skipped++; }
-        t.Dirs = t.Dirs.OrderByDescending(x => x.Bytes).ThenBy(x => x.Name).ToList();
-        return t;
-    }
+        => FastScan.Read(d, ct, parent);
+
 }
 
 static class Bin

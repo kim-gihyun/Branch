@@ -21,6 +21,8 @@ public partial class Ask : UserControl
     public Ask()
     {
         InitializeComponent();
+        AgentName.Text = Agents.Load();
+        Agent.Click += (_, _) => Main.Options(Agent, Agents.Menu, Agents.IsModel(AgentName.Text) ? 2 : Array.IndexOf(Agents.Menu, AgentName.Text), ChooseAgent);
         Dismiss.Click += (_, _) => CloseRequested?.Invoke();
         ClearChat.Click += (_, _) => Reset();
         Include.Click += (_, _) => Expand();
@@ -68,7 +70,35 @@ public partial class Ask : UserControl
     {
         if (item == null) return;
         Include.Content = extra != null ? "Remove sample" : item.Folder ? "+ Sample names" : Include.IsEnabled ? "+ Text excerpt" : "Details only";
-        Info.Text = LocalQuery.Parse(Question.Text) != null ? "Local search across this PC. No file list or question is sent to OpenAI." : (extra == null ? "Sends name and details" : "Sends details and the previewed sample") + (turns.Count > 0 ? ", up to 3 previous exchanges" : "") + " and your question to OpenAI. Uses Codex allowance.";
+        Info.Text = LocalQuery.Parse(Question.Text) != null ? "Local search on this PC. Nothing is sent to an agent." :
+            AgentName.Text == Agents.Search ? "Search runs on this PC. Choose an agent above for explanations." :
+            (extra == null ? "Sends name and details" : "Sends details and the previewed sample") +
+            (turns.Count > 0 ? ", up to 3 prior exchanges" : "") + " and your question to " + Agents.Destination(AgentName.Text) + ".";
+    }
+    async void ChooseAgent(int choice)
+    {
+        if (pending != null) return;
+        void Change(string name)
+        {
+            if (pending != null || AgentName.Text == name) return;
+            AgentName.Text = name;
+            string draft = Question.Text;
+            if (item != null) Reset();
+            Question.Text = draft;
+            if (!Agents.Save(name)) WarnPreference();
+        }
+        void WarnPreference() => MessageBox.Show("Unable to save this preference. It applies only to this session.", "Branch");
+        if (choice != 2) { Change(Agents.Menu[choice]); return; }
+        Agent.IsEnabled = false;
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(4));
+            var models = await Agents.Models(timeout.Token);
+            if (models.Length == 0) throw new IOException();
+            if (IsVisible && pending == null) Main.Options(Agent, models, Array.FindIndex(models, m => Agents.Ollama + " · " + m == AgentName.Text), i => Change(Agents.Ollama + " · " + models[i]));
+        }
+        catch { if (IsVisible) MessageBox.Show("Start Ollama on this PC and install a local model, then choose Ollama again.", "Branch"); }
+        finally { Agent.IsEnabled = pending == null; }
     }
     async void Expand()
     {
@@ -103,7 +133,7 @@ public partial class Ask : UserControl
     }
     void Idle()
     {
-        Send.Content = "Send"; Progress.Text = "Enter to send"; Send.IsEnabled = !string.IsNullOrWhiteSpace(Question.Text);
+        Agent.IsEnabled = true; Send.Content = "Send"; Progress.Text = "Enter to send"; Send.IsEnabled = !string.IsNullOrWhiteSpace(Question.Text);
     }
     internal async void Submit()
     {
@@ -117,20 +147,23 @@ public partial class Ask : UserControl
             Message("Branch", local.Tab == Shelf.Find ? "Searching indexed drives locally…" : "Checking local files in Storage review. You can stop the scan there. Nothing will be moved or recycled without confirmation.");
             Local(local, text => { if (revision == id) Message("Branch", text); }); return;
         }
+        string agent = AgentName.Text;
+        if (agent == Agents.Search) { Message("Branch", "Choose an explanation agent above, or try “Show my largest files”."); return; }
+        Agent.IsEnabled = false;
         using var request = new CancellationTokenSource(); pending = request;
-        Question.Clear(); Message("You", q); Send.Content = "Stop"; Send.IsEnabled = true; Progress.Text = "Asking ChatGPT…";
+        Question.Clear(); Message("You", q); Send.Content = "Stop"; Send.IsEnabled = true; Progress.Text = "Asking " + (Agents.IsModel(agent) ? Agents.Ollama : agent) + "…";
         try
         {
             string details = Context, history = History;
-            var answer = await Task.Run(() => Assistant.Answer(q, details, history, request.Token), request.Token);
+            var answer = await Task.Run(() => Assistant.Answer(agent, q, details, history, request.Token), request.Token);
             if (pending != request) return;
-            Message("Branch", answer); turns.Add("Question: " + q + "\nAnswer: " + answer);
+            Message(agent, answer); turns.Add("Question: " + q + "\nAnswer: " + answer);
             if (turns.Count > 3) turns.RemoveAt(0); Describe();
         }
         catch (Exception ex)
         {
             if (pending != request) return;
-            Message("Branch", request.IsCancellationRequested ? "Stopped." : ex is OperationCanceledException ? "Timed out. Try again." : ex is IOException ? ex.Message : "Could not start Codex. Check your sign-in and try again.");
+            Message("Branch", request.IsCancellationRequested ? "Stopped." : ex is OperationCanceledException ? "Timed out. Try again." : ex is IOException ? ex.Message : "Could not reach " + agent + ". Check the installation and sign-in, then retry.");
             if (Question.Text.Length == 0) Question.Text = q;
         }
         finally { if (pending == request) { pending = null; Idle(); Question.Focus(); } }

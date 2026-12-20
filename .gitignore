@@ -13,6 +13,10 @@ publish/
 *.dll
 *.zip
 *.idx*
+*.sig
+digests-*.bin*
+agent.txt
+automatic.txt
 *.tmp
 *.log
 *.db*

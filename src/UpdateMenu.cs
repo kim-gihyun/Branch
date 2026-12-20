@@ -18,7 +18,7 @@ public partial class Main
                 if (i == 0) { CheckUpdates(true); return; }
                 if (i == 2)
                 {
-                    Warn("Check now downloads the latest signed release from GitHub if available. Automatic updates check at startup and every 24 hours. No file list is sent. Reopen Branch to use a downloaded update. Turning off checks keeps installed versions.");
+                    Warn("Check now downloads the latest signed release from GitHub if available. Automatic updates are on by default. Branch checks GitHub at startup and every 24 hours while open. Uncheck Automatic updates to turn them off. No file list is sent. Reopen Branch to use a downloaded update. Turning off checks keeps installed versions.");
                     return;
                 }
                 try { UpdateEngine.Automatic = !enabled; }

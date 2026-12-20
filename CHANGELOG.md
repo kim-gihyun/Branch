@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.1.1
+
+- Enable automatic updates by default for users without a saved preference.
+- Preserve existing choices. Uncheck **Updates → Automatic updates** to opt out.
+- On v1.1.0 with automatic updates off, choose **Updates → Check now** and reopen Branch. On v1.0.0, download the portable build once.
+
 ## 1.1.0
 
 - Choose Codex, Claude Code, a local Ollama model, or search only in Ask Branch.

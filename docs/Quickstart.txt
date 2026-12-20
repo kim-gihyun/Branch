@@ -1,8 +1,8 @@
-Branch 1.1.0 for Windows x64
+Branch 1.1.1 for Windows x64
 
 Extract the archive to a folder you control. Open Branch.exe as a normal user. No setup, account or additional runtime is required for storage tools. This build has no Windows Authenticode certificate.
 
-Choose Updates > Automatic updates to download verified releases from GitHub in the background. Reopen Branch to run the latest verified version. Check now performs a one-time check and download.
+Automatic updates are on by default unless you previously turned them off. Branch checks GitHub at startup and every 24 hours while open. Uncheck Updates > Automatic updates to opt out. Reopen Branch to run the latest verified version. Check now performs a one-time check and download.
 
 Branch indexes accessible file metadata across available drives. The first scan takes time. A cached index opens on later launches while a fresh scan runs. Press F5 to refresh.
 

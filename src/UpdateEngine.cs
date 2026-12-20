@@ -23,8 +23,18 @@ internal static class UpdateEngine
     public static readonly Version Current = Version.Parse(Assembly.GetExecutingAssembly().GetName().Version.ToString(3));
     public static bool Automatic
     {
-        get { try { return File.Exists(Preference) && File.ReadAllText(Preference) == "on"; } catch { return false; } }
+        get => ReadAutomatic(Preference);
         set { Directory.CreateDirectory(Root); File.WriteAllText(Preference, value ? "on" : "off"); }
+    }
+    internal static bool ReadAutomatic(string path)
+    {
+        // Only a missing preference means first use. Respect opt-outs even if the file is inaccessible.
+        try { return File.ReadAllText(path).Trim() == "on"; }
+        catch (FileNotFoundException) { return true; }
+        catch (DirectoryNotFoundException) { return true; }
+        catch (IOException) { return false; }
+        catch (UnauthorizedAccessException) { return false; }
+        catch (System.Security.SecurityException) { return false; }
     }
     internal static Version ParseTag(string tag)
     {

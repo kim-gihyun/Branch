@@ -14,7 +14,11 @@ To check a downloaded release, run `Get-FileHash .\Branch-win-x64.zip -Algorithm
 
 ## Updates
 
-Version 1.0 users need to install the new portable build once. In the sidebar choose **Updates → Automatic updates** to opt in, or **Check now** for one download. Branch checks GitHub at launch and every 24 hours while open. It verifies the publisher signature over the version and executable digest before accepting an update. Close and reopen the portable app to use the new release. Keep launching the same shortcut.
+Starting with v1.1.1, automatic updates are on by default unless you have saved a different preference. Branch checks GitHub at launch and every 24 hours while open. To opt out, uncheck **Updates → Automatic updates**. **Check now** downloads a newer release once without changing this setting.
+
+If you have v1.0.0, download the portable build once. If you have v1.1.0 with automatic updates off, choose **Updates → Check now** and reopen Branch. An explicit opt-out stays in effect after upgrading.
+
+Branch verifies the publisher signature over the version and executable digest before accepting an update. Close and reopen the portable app to use the new release. Keep launching the same shortcut.
 
 If a download fails, keep using your current copy. Cached releases stay under `%LOCALAPPDATA%\Branch\Updates`. To revert to the original portable build, turn off automatic checks, close Branch and clear the cached versions. Source builds do not redirect to cached versions when launched through the .NET SDK.
 

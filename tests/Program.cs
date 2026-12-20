@@ -51,6 +51,24 @@ Check(!psi.Environment.ContainsKey("ANTHROPIC_API_KEY") && psi.ArgumentList[psi.
 Check(Agents.IsModel("Ollama · example") && !Agents.IsModel(Agents.Search), "Ollama choice isolated from search");
 Check(UpdateEngine.ParseTag("v1.2.3") == new Version(1, 2, 3), "stable version accepted");
 Check(new[] { "v1.2.0-beta", "1.0.0", "v1.2.0/extra", "v1.2", "v1.2.3.4", "v01.2.3" }.All(s => UpdateEngine.ParseTag(s) == null), "invalid update tags rejected");
+var prefs = Directory.CreateTempSubdirectory("branch-update-");
+try
+{
+    var folder = Path.Combine(prefs.FullName, "Updates");
+    var preference = Path.Combine(folder, "automatic.txt");
+    Check(UpdateEngine.ReadAutomatic(preference), "automatic updates default on for a fresh profile");
+    Directory.CreateDirectory(folder);
+    Check(UpdateEngine.ReadAutomatic(preference), "automatic updates default on without a saved setting");
+    File.WriteAllText(preference, "off");
+    Check(!UpdateEngine.ReadAutomatic(preference), "explicit opt-out survives upgrade");
+    using (File.Open(preference, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        Check(!UpdateEngine.ReadAutomatic(preference), "unreadable setting never enables automatic checks");
+    File.WriteAllText(preference, "on");
+    Check(UpdateEngine.ReadAutomatic(preference), "explicit opt-in survives upgrade");
+    File.WriteAllText(preference, "unknown");
+    Check(!UpdateEngine.ReadAutomatic(preference), "invalid setting leaves automatic checks off");
+}
+finally { prefs.Delete(true); }
 var fixture = Directory.CreateTempSubdirectory("branch-scan-");
 try
 {

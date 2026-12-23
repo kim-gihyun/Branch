@@ -37,8 +37,37 @@ public partial class Main
         AskHost.Child = null;
         assistant?.Stop(); assistant = null;
     }
+    bool openAskWhenReady;
+    internal void ConfigureAgent(bool welcome)
+    {
+        if (Desk.changing || dialog) return;
+        var setup = new AgentSetup(this, Agents.Load(), welcome);
+        try
+        {
+            dialog = true;
+            setup.ShowDialog();
+        }
+        finally { dialog = false; }
+        if (!IsVisible) return;
+        Agents.DismissSetup();
+        if (setup.Choice == null)
+        {
+            if (setup.StartedSignIn) assistant?.ApplyAgent(Agents.Load());
+            return;
+        }
+        if (assistant != null) assistant.ApplyAgent(setup.Choice);
+        else if (current == null) openAskWhenReady = true;
+        else AskItem();
+        assistant?.Question.Focus();
+    }
     void SetupAsk()
     {
+        ContentRendered += Welcome;
+        void Welcome(object sender, EventArgs e)
+        {
+            ContentRendered -= Welcome;
+            if (Agents.SetupDue() && Array.IndexOf(Environment.GetCommandLineArgs(), "--review") < 0) ConfigureAgent(true);
+        }
         AskButton.Click += (_, _) => { if (assistant == null) AskItem(); else HideAsk(); };
         SizeChanged += (_, _) => ArrangeAsk();
         Closed += (_, _) => HideAsk();

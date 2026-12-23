@@ -22,7 +22,10 @@ public partial class Ask : UserControl
     {
         InitializeComponent();
         AgentName.Text = Agents.Load();
-        Agent.Click += (_, _) => Main.Options(Agent, Agents.Menu, Agents.IsModel(AgentName.Text) ? 2 : Array.IndexOf(Agents.Menu, AgentName.Text), ChooseAgent);
+        Agent.Click += (_, _) =>
+        {
+            if (Window.GetWindow(this) is Main owner) owner.ConfigureAgent(false);
+        };
         Dismiss.Click += (_, _) => CloseRequested?.Invoke();
         ClearChat.Click += (_, _) => Reset();
         Include.Click += (_, _) => Expand();
@@ -56,8 +59,8 @@ public partial class Ask : UserControl
         Include.IsEnabled = item.Folder || Assistant.CanRead(item.Full);
         Include.ToolTip = item.Folder ? "Preview sample names and sizes" : "Supported text, source and Office files only";
         Question.Clear(); Idle(); Describe();
-        Message("Branch", item.Folder ? "I can search this PC, compare copies, or explain the selected folder. File scans stay on this computer." : "I can explain the file type, suggest how to open it or help you understand its contents.");
-        foreach (var q in item.Folder ? new[] { "Find duplicates and inactive files", "Show my largest files", "Find files I probably won’t use again", "What does this folder do?" } : new[] { "What is this file?", "How do I open it?", "What might depend on it?" })
+        Message("Branch", AgentName.Text == Agents.Search ? "Search this PC locally or choose Agent above to get an explanation." : item.Folder ? "I can search this PC, compare copies, or explain the selected folder. File scans stay on this computer." : "I can explain the file type, suggest how to open it or help you understand its contents.");
+        foreach (var q in AgentName.Text == Agents.Search ? new[] { "Find duplicates and inactive files", "Show my largest files", "Find .pdf files" } : item.Folder ? new[] { "Free up 10 GB", "Find duplicates and inactive files", "Show my projects", "Show my largest files", "What does this folder do?" } : new[] { "Show file DNA", "What is this file?", "How do I open it?", "What might depend on it?" })
         {
             var b = new Button { Content = new TextBlock { Text = q, TextWrapping = TextWrapping.Wrap }, Padding = new Thickness(7, 6, 7, 6), HorizontalAlignment = HorizontalAlignment.Left, Foreground = MainBrush("BlueInk") };
             b.Click += (_, _) => { Question.Text = q; Question.Focus(); Question.CaretIndex = q.Length; };
@@ -75,30 +78,13 @@ public partial class Ask : UserControl
             (extra == null ? "Sends name and details" : "Sends details and the previewed sample") +
             (turns.Count > 0 ? ", up to 3 prior exchanges" : "") + " and your question to " + Agents.Destination(AgentName.Text) + ".";
     }
-    async void ChooseAgent(int choice)
+    internal bool HasConversation => pending != null || turns.Count > 0 || Question.Text.Length != 0 || extra != null;
+    internal void ApplyAgent(string name)
     {
-        if (pending != null) return;
-        void Change(string name)
-        {
-            if (pending != null || AgentName.Text == name) return;
-            AgentName.Text = name;
-            string draft = Question.Text;
-            if (item != null) Reset();
-            Question.Text = draft;
-            if (!Agents.Save(name)) WarnPreference();
-        }
-        void WarnPreference() => MessageBox.Show("Unable to save this preference. It applies only to this session.", "Branch");
-        if (choice != 2) { Change(Agents.Menu[choice]); return; }
-        Agent.IsEnabled = false;
-        try
-        {
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(4));
-            var models = await Agents.Models(timeout.Token);
-            if (models.Length == 0) throw new IOException();
-            if (IsVisible && pending == null) Main.Options(Agent, models, Array.FindIndex(models, m => Agents.Ollama + " · " + m == AgentName.Text), i => Change(Agents.Ollama + " · " + models[i]));
-        }
-        catch { if (IsVisible) MessageBox.Show("Start Ollama on this PC and install a local model, then choose Ollama again.", "Branch"); }
-        finally { Agent.IsEnabled = pending == null; }
+        AgentName.Text = name;
+        var draft = Question.Text;
+        if (item != null) Reset();
+        Question.Text = draft;
     }
     async void Expand()
     {
@@ -144,6 +130,11 @@ public partial class Ask : UserControl
         {
             int id = revision;
             Question.Clear(); Message("You", q);
+            if (local.Tab>=Shelf.Projects && Window.GetWindow(this) is Main owner)
+            {
+                owner.OpenInsights((int)local.Tab-(int)Shelf.Projects,item,local.Text==""?null:local.Text);
+                return;
+            }
             Message("Branch", local.Tab == Shelf.Find ? "Searching indexed drives locally…" : "Checking local files in Storage review. You can stop the scan there. Nothing will be moved or recycled without confirmation.");
             Local(local, text => { if (revision == id) Message("Branch", text); }); return;
         }

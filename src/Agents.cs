@@ -11,14 +11,13 @@ using System.Threading.Tasks;
 static class Agents
 {
     public const string Codex = "ChatGPT via Codex", Claude = "Claude Code", Ollama = "Ollama", Search = "Search only";
-    public static readonly string[] Menu = { Codex, Claude, Ollama + " – choose model…", Search };
     static readonly string Preference = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Branch", "agent.txt");
     public static bool IsModel(string name) => name.StartsWith(Ollama + " · ", StringComparison.Ordinal) && name.Length > Ollama.Length + 3 && name.Length < 180 && !name.Any(char.IsControl);
     public static string Load()
     {
         try
         {
-            if (!File.Exists(Preference)) return Codex;
+            if (!File.Exists(Preference)) return Search;
             var name = File.ReadAllText(Preference);
             if (name == Codex || name == Claude || IsModel(name)) return name;
         }
@@ -35,6 +34,17 @@ static class Agents
         }
         catch { return false; }
     }
+    static readonly string SetupVersion = Path.Combine(Path.GetDirectoryName(Preference), "setup-version.txt");
+    internal static bool SetupDue()
+    {
+        try { return File.ReadAllText(SetupVersion).Trim() != UpdateEngine.Current.ToString(); }
+        catch { return true; }
+    }
+    internal static void DismissSetup()
+    {
+        try { Directory.CreateDirectory(Path.GetDirectoryName(SetupVersion)); File.WriteAllText(SetupVersion, UpdateEngine.Current.ToString()); }
+        catch { }
+    }
     public static string Destination(string name) => name == Codex ? "OpenAI using your Codex allowance" :
         name == Claude ? "Anthropic using your Claude Code account" : "your Ollama server on this PC";
 
@@ -48,8 +58,7 @@ static class Agents
     }
     public static void ConfigureClaude(ProcessStartInfo psi)
     {
-        foreach (var key in psi.Environment.Keys.ToArray())
-            if (key.StartsWith("ANTHROPIC_", StringComparison.OrdinalIgnoreCase) || key.StartsWith("CLAUDE_", StringComparison.OrdinalIgnoreCase)) psi.Environment.Remove(key);
+        AgentLogin.CleanEnvironment(psi, Claude);
         foreach (var arg in new[] { "-p", "--output-format", "json", "--tools", "", "--strict-mcp-config", "--safe-mode", "--disable-slash-commands", "--no-session-persistence" })
             psi.ArgumentList.Add(arg);
     }

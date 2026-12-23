@@ -1,5 +1,23 @@
 # Release notes
 
+## 1.3.0
+
+- Explore suggested projects across folders and filter their maps by file type.
+- Inspect verified copies, possible revisions, exports and related documents in File DNA.
+- Build a cleanup plan for a custom storage goal. Review every path, see protected copies and confirm before moving anything to the bin.
+- Open these three local tools from Ask Branch on Windows or Mac.
+
+## 1.2.0
+
+- Add a macOS 14+ preview for Apple Silicon and Intel. See the [Mac guide](mac/README.md) for installation and limitations.
+
+### Windows
+
+- Choose **Install & restart** after Branch verifies a download, or **Later** to use the update on the next launch.
+- Choose an agent the first time you open a release. Return to setup from **Ask Branch → Agent**.
+- Connect an existing ChatGPT or Claude subscription, sign in through the installed CLI, or use local Ollama or Search only.
+- Keep file changes under your control. Branch blocks restarts during file operations and warns before closing an active conversation or review.
+
 ## 1.1.1
 
 - Enable automatic updates by default for users without a saved preference.

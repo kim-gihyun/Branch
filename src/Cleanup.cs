@@ -52,7 +52,7 @@ static partial class Cleanup
         Environment.GetEnvironmentVariable("OneDrive"),Environment.GetEnvironmentVariable("OneDriveCommercial"),
         Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory)
     }.Where(p => !string.IsNullOrWhiteSpace(p)).ToArray();
-    static bool Restricted(string path, string name, FileAttributes attrs)
+    internal static bool Restricted(string path, string name, FileAttributes attrs)
     {
         if ((attrs & (FileAttributes.System | FileAttributes.Hidden | FileAttributes.ReparsePoint | FileAttributes.Offline | (FileAttributes)0x440000)) != 0) return true;
         if (name.StartsWith('.') || name.StartsWith('$') || excluded.Contains(name) || name.StartsWith("OneDrive - ", StringComparison.OrdinalIgnoreCase)) return true;
@@ -131,6 +131,13 @@ static partial class Cleanup
             next.Parent = new Entry { Full = d.FullName, Dirs = new(), Files = new() }; next = next.Parent;
         }
         return file;
+    }
+    internal static FileStream LockOld(Finding f)
+    {
+        if (!Safe(f.Full) || f.Folder || f.Keeper != null) throw new IOException("Protected, linked or missing item.");
+        var lease = new FileStream(f.Full, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
+        try { Check(lease.SafeFileHandle, f); return lease; }
+        catch { lease.Dispose(); throw; }
     }
     internal static FileStream LockMatching(Finding f, bool keep, CancellationToken ct)
     {

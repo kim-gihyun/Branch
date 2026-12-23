@@ -1,15 +1,19 @@
-Branch 1.1.1 for Windows x64
+Branch 1.3.0 for Windows x64
 
 Extract the archive to a folder you control. Open Branch.exe as a normal user. No setup, account or additional runtime is required for storage tools. This build has no Windows Authenticode certificate.
 
-Automatic updates are on by default unless you previously turned them off. Branch checks GitHub at startup and every 24 hours while open. Uncheck Updates > Automatic updates to opt out. Reopen Branch to run the latest verified version. Check now performs a one-time check and download.
+Automatic updates are on by default unless you previously turned them off. Branch checks GitHub at startup and every 24 hours while open. Uncheck Updates > Automatic updates to opt out. Choose Install & restart when the update is ready. Later leaves the verified release ready for the next launch. Check now performs a one-time check and download.
 
 Branch indexes accessible file metadata across available drives. The first scan takes time. A cached index opens on later launches while a fresh scan runs. Press F5 to refresh.
+
+Projects groups related files by shared names across folders. Click a category on the map to filter. Choose File DNA on a file to see identical copies and possible revisions, exports and references. Refresh for a new scan. Suggested links can be wrong.
+
+Free up 10 GB opens a planner with a customizable goal. Build plan scans eligible files of 1 MB or more on fixed local drives. It protects a copy in each duplicate group. Optional old installers and caches may be unique. Review paths, uncheck anything you need, then confirm only if you recognize each selection. Nothing is sent to the bin during planning.
 
 Press Ctrl + K and choose Scan this PC. Under Extra copies, check the files you want to recycle. Select all marks eligible extras only. Choose Review and compare the full paths marked Keep and Recycle. Cancel leaves everything as it was. Confirm only if you recognize every selection. Cancel any Windows offer to permanently delete. The Recycle Bin still occupies disk space.
 
 The checks compare file contents. Identical copies can still be required by other software. Synced changes may affect other devices. Keep independent backups. Inactive and Old downloads are suggestions based on timestamps, not proof of disuse.
 
-Ctrl + F searches the current folder. Ctrl + J shows supported chatbot outputs. Ctrl + I opens Ask Branch. Local search and cleanup do not require cloud AI. Use Agent to choose your signed-in Codex or Claude Code CLI, an installed Ollama model, or Search only. Cloud requests count toward your own usage. Changing agents clears the conversation and sample. Read the notice and preview before sending anything sensitive.
+Ctrl + F searches the current folder. Ctrl + J shows supported chatbot outputs. Ctrl + I opens Ask Branch. Local search and cleanup do not require cloud AI. On the first launch of each version, choose an agent or skip setup. Reopen it from Ask Branch > Agent. Use an existing ChatGPT or Claude subscription login, or choose Sign in to open the installed CLI’s browser sign-in. Switching accounts may also change the CLI account outside Branch. Choose Get CLI if the agent is missing. Ollama and Search only work without a cloud account. Cloud requests count toward your own usage. Changing agents clears the conversation and sample. Read the notice and preview before sending anything sensitive.
 
 Local data is stored under %LOCALAPPDATA%\Branch. Closing the app ends its file watchers. Remove the program folder to uninstall. Remove the local data folder separately to clear the index, digest cache, downloaded updates and settings.

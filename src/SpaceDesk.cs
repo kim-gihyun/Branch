@@ -51,6 +51,7 @@ public partial class SpaceDesk : UserControl
             for (var p = e.OriginalSource as DependencyObject; p is Visual && p != ItemsList; p = VisualTreeHelper.GetParent(p)) if (p is CheckBox) return;
             if (Selected != null) Host.LocateFinding(Selected);
         };
+        DeskDNA.Click += (_, _) => { if (Selected is Finding f && !f.Folder) Host.OpenInsights(InsightsWindow.DNA,Cleanup.AsEntry(f)); };
         Locate.Click += (_, _) => Host.LocateFinding(Selected);
         Keeper.Click += (_, _) => Host.LocateFinding(Selected?.Keeper);
         Move.Click += (_, _) => Change(true);
@@ -172,6 +173,7 @@ public partial class SpaceDesk : UserControl
         bool can = !kept && f != null && !changing && job == null && !f.Folder && Cleanup.Safe(f.Full);
         Move.IsEnabled = can;
         Recycle.IsEnabled = can && Cleanup.Fixed(f.Full);
+        DeskDNA.IsEnabled = f != null && !f.Folder && !changing;
         Locate.IsEnabled = f != null && !changing;
         Keeper.Visibility = f?.Keeper == null ? Visibility.Collapsed : Visibility.Visible;
         PathLabel.Text = f?.Full ?? "Select a file to review its details";

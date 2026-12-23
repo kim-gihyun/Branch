@@ -1,0 +1,60 @@
+name: macOS builds and release checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            cpu: arm64
+            archive: Branch-macOS-Apple-Silicon.zip
+          - runner: macos-15-intel
+            cpu: x64
+            archive: Branch-macOS-Intel.zip
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build and ad hoc sign preview
+        if: github.event_name != 'release'
+        run: python3 mac/package.py --cpu ${{ matrix.cpu }}
+      - name: Fetch published archive and checksums
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          ARCHIVE: ${{ matrix.archive }}
+        run: |
+          gh release download "$TAG" --pattern "$ARCHIVE" --pattern SHA256SUMS.txt --dir dist
+          cd dist
+          grep -F "  $ARCHIVE" SHA256SUMS.txt | shasum -a 256 -c -
+      - name: Verify package and launch on macOS
+        env:
+          ARCHIVE: ${{ matrix.archive }}
+        run: |
+          ditto -x -k "dist/$ARCHIVE" "$RUNNER_TEMP/test"
+          cd "$RUNNER_TEMP/test"
+          codesign --verify --deep --strict --verbose=2 Branch.app
+          Branch.app/Contents/MacOS/Branch --self-test
+          Branch.app/Contents/MacOS/Branch --smoke "$RUNNER_TEMP/preview.png"
+          test -s "$RUNNER_TEMP/preview.png"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'release'
+        with:
+          name: Branch-macOS-${{ matrix.cpu }}
+          path: dist/${{ matrix.archive }}
+          if-no-files-found: error

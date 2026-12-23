@@ -63,6 +63,7 @@
 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
 <Button Name="CancelCheck" Visibility="Collapsed" Content="Stop verification" Background="{DynamicResource Field}"/>
 <Button Name="Keeper" Content="Locate kept copy" Foreground="{DynamicResource JadeInk}" Visibility="Collapsed"/>
+<Button Name="DeskDNA" Content="File DNA" Foreground="{DynamicResource BlueInk}"/>
 <Button Name="Locate" Content="Locate"/>
 <Button Name="Move" Content="Move…" Background="{DynamicResource Field}" Margin="6,0"/>
 <Button Name="Recycle" Content="Recycle…" Foreground="{DynamicResource Danger}" Background="{DynamicResource DangerTint}"/>

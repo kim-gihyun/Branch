@@ -41,6 +41,13 @@ try { await all.Execute(_ => true, _ => invoked = true, null, new CancellationTo
 catch (OperationCanceledException) { }
 Check(!invoked, "canceling verification submits no changes");
 
+Check(AgentLogin.Arguments(Agents.Codex, true).SequenceEqual(new[] { "login" }), "Codex browser login");
+Check(AgentLogin.Arguments(Agents.Claude, true).SequenceEqual(new[] { "auth", "login", "--claudeai" }), "Claude subscription login");
+Check(AgentLogin.SignedIn(Agents.Codex, 0, "", "Logged in using ChatGPT"), "Codex sign-in on stderr");
+Check(!AgentLogin.SignedIn(Agents.Codex, 0, "Logged in using an API key", "") && !AgentLogin.SignedIn(Agents.Codex, 1, "", "Logged in using ChatGPT"), "reject key and failed login");
+Check(AgentLogin.SignedIn(Agents.Claude, 0, """{"loggedIn":true,"authMethod":"claude.ai"}""", ""), "Claude account sign-in");
+Check(!AgentLogin.SignedIn(Agents.Claude, 0, """{"loggedIn":true,"authMethod":"api_key"}""", "") &&
+    !AgentLogin.SignedIn(Agents.Claude, 0, "invalid", "") && !AgentLogin.SignedIn(Agents.Search, 0, "", ""), "reject wrong or malformed sign-in");
 Check(Agents.ParseClaude("""{"result":"OK","is_error":false}""") == "OK", "Claude response");
 Check(Agents.ParseClaude("""{"result":"error","is_error":true}""") == null, "Claude errors stay out of chat");
 var psi = new System.Diagnostics.ProcessStartInfo();
@@ -87,6 +94,64 @@ try
     Check(rejected, "scan cancellation");
 }
 finally { fixture.Delete(true); }
+Check(LocalQuery.Parse("Free up 10 GB") is { Tab:Shelf.Goal,Text:"10" } &&
+    LocalQuery.Parse("reclaim 2.5 gigabytes") is {Tab:Shelf.Goal,Text:"2.5"} &&
+    LocalQuery.Parse("Show my projects")?.Tab==Shelf.Projects && LocalQuery.Parse("Show file DNA")?.Tab==Shelf.DNA,"local insight commands");
+Check(SpaceGoal.Target("10")==10_000_000_000 && SpaceGoal.Target("0.75")==750_000_000 &&
+    SpaceGoal.Target("-1")==0 && SpaceGoal.Target("NaN")==0,"decimal GB target validation");
+Asset Sample(string name,long bytes)=>new Asset(Path.Combine(@"D:\Example",name),bytes,DateTime.UtcNow);
+Suggestion Dup(string name,long bytes)=>new(Sample(name,bytes),Sample(name+".keep",bytes),bytes,"fixture","duplicate");
+var suggestions=new[]{Dup("massive",999),Dup("small",4),Dup("medium",6),new Suggestion(Sample(@"Downloads\setup.exe",15),null,15,null,"installer")};
+Check(SpaceGoal.Propose(suggestions,10,false).Sum(x=>x.Bytes)==10,"avoid a large overshoot when smaller copies fit");
+Check(SpaceGoal.Propose(suggestions.Skip(1),20,false).Sum(x=>x.Bytes)==10,"shortfall excludes unique files by default");
+Check(SpaceGoal.Propose(suggestions.Skip(1),20,true).Sum(x=>x.Bytes)==25,"optional installer only fills a gap");
+Check(SpaceGoal.Propose(suggestions.Concat(suggestions),2000,true).Count==4,"no repeated savings");
+var badPlan=new[]{suggestions[0],new Suggestion(suggestions[0].Keep,Sample("k",999),999,"fixture","duplicate")};
+rejected=false;
+try{SpaceGoal.ValidateSelection(badPlan);}catch(IOException){rejected=true;}
+Check(rejected,"protected keeper cannot enter a goal batch");
+await SpaceGoal.Execute(suggestions[..1],false,_=>invoked=true,default);
+Check(!invoked,"declining a space plan leaves the shell untouched");
+var demo=Directory.CreateDirectory(Path.GetFullPath("branch-insights-"+Guid.NewGuid().ToString("N")));
+try
+{
+    Asset Write(string name,string text)
+    {
+        string p=Path.GetFullPath(Path.Combine(demo.FullName,name)); Directory.CreateDirectory(Path.GetDirectoryName(p));
+        File.WriteAllText(p,text);var fi=new FileInfo(p);return new Asset(p,fi.Length,fi.LastWriteTimeUtc);
+    }
+    const string doc="robotic payload testing platform measurement sensor voltage force design prototype autonomous vehicle acceleration stability controller";
+    var origin=Write("Documents/Orion_report_final_v7.txt",doc);
+    var copy=Write("Archive/unrelated.txt",doc);
+    var revision=Write("Desktop/Orion report v3.txt","earlier content");
+    var export=Write("Downloads/Orion_report.pdf","output bytes");
+    var source=Write("Orion/main.ino","firmware");
+    var reference=Write("Documents/Orion_brief.md","See Orion_report_final_v7.txt for details.");
+    var near=Write("Documents/Orion_appendix.txt",doc+" calibration");
+    var other=Write("Other/other.txt","unrelated");
+    Asset[] index={origin,copy,revision,export,source,reference,near,other};
+    var group=Connections.Projects(index,default).Single(c=>c.Title=="Orion");
+    Check(group.Places>=4 && group.Members.Contains(source) && !group.Members.Contains(other),"cross-folder project with firmware and no unrelated item");
+    Check(Connections.Stem("Orion_report_final_v7.txt")=="orion report","revision suffixes");
+    if(!origin.Current()) Console.WriteLine("SKIP file verification fixtures under a protected path");
+    else
+    {
+        var relatives=Connections.Family(origin,index,default,_=>{});
+        Check(relatives.Single(x=>x.Type=="Identical").File==copy,"renamed duplicate verified by content");
+        Check(relatives.Any(x=>x.File==revision && x.Type=="Possible revision") && relatives.Any(x=>x.File==export && x.Type=="Possible export"),"version and export evidence");
+        Check(relatives.Any(x=>x.File==near && x.Type=="Similar text") && relatives.Any(x=>x.File==reference && x.Type=="Referenced"),"local excerpt comparison and filename references");
+        string hash=origin.Hash(default);
+        var plan=new[]{new Suggestion(copy,origin,copy.Bytes,hash,"duplicate")};
+        bool simulated=false;
+        await SpaceGoal.Execute(plan,true,rows=>simulated=rows.Length==1 && rows[0].Full==copy.Full,default);
+        Check(simulated && File.Exists(copy.Full),"verified extra passed to a simulated recycle callback");
+        File.WriteAllText(copy.Full,new string('x',doc.Length));File.SetLastWriteTimeUtc(copy.Full,copy.Stamp);
+        simulated=false;rejected=false;
+        try{await SpaceGoal.Execute(plan,true,_=>simulated=true,default);}catch(IOException){rejected=true;}
+        Check(rejected && !simulated,"changed copy with same size and timestamp blocks entire plan");
+    }
+}
+finally {demo.Delete(true);}
 if (args.Length == 3)
 {
     using var exe = File.OpenRead(args[0]);

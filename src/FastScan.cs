@@ -64,6 +64,9 @@ internal static class FastScan
                 bool ReadItem(ref FileSystemEntry e)
                 {
                     token.ThrowIfCancellationRequested();
+#if BRANCH_MAC
+                    if (Entry.Link(e.Attributes)) { folder.Skipped++; return false; }
+#endif
                     if (e.IsDirectory)
                     {
                         if (Entry.Link(e.Attributes)) { folder.Skipped++; return false; }

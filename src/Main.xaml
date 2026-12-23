@@ -66,17 +66,27 @@
 <Border Height="1" Margin="4,7,4,9" Background="{DynamicResource Line}"/>
 <Button Name="AskButton" Height="39" FontWeight="SemiBold" Foreground="{DynamicResource Inverse}" Background="{DynamicResource Primary}"/>
 </StackPanel>
-<StackPanel>
+<ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel>
 <TextBlock Name="PlacesLabel" Text="Places" FontSize="12" Foreground="{DynamicResource Secondary}" Margin="11,0,0,7" FontWeight="SemiBold"/>
 <StackPanel Name="Places"/>
 <Border Height="1" Margin="6,10,6,10" Background="{DynamicResource Line}"/>
 <TextBlock Name="ToolsLabel" Text="Library" FontSize="12" Foreground="{DynamicResource Secondary}" Margin="11,0,0,7" FontWeight="SemiBold"/>
+<Button Name="ProjectsTool" Height="37"/>
+<Button Name="FreeTool" Height="37"/>
 <Button Name="StorageTools" Height="37"/>
 <Button Name="Chats" Height="37"/>
 <Button Name="Choose" Height="37"/>
-</StackPanel>
+</StackPanel></ScrollViewer>
 </DockPanel></Border>
-<Grid Grid.Column="1"><Grid.RowDefinitions><RowDefinition Height="56"/><RowDefinition/><RowDefinition Height="32"/></Grid.RowDefinitions>
+<DockPanel Grid.Column="1">
+<Border Name="UpdateBanner" DockPanel.Dock="Top" Background="{DynamicResource BlueTint}" Padding="15,8" Visibility="Collapsed">
+<StackPanel Orientation="Horizontal">
+<Button Name="InstallUpdate" Background="{DynamicResource Primary}" Foreground="{DynamicResource Inverse}" Content="Install &amp; restart" FontWeight="SemiBold" Padding="13,7"/>
+<TextBlock Name="ReleaseName" VerticalAlignment="Center" FontWeight="SemiBold" Margin="14,0,8,0"/>
+<Button Name="LaterUpdate" Content="Later" Foreground="{DynamicResource BlueInk}" Padding="8,6"/>
+</StackPanel>
+</Border>
+<Grid><Grid.RowDefinitions><RowDefinition Height="56"/><RowDefinition/><RowDefinition Height="32"/></Grid.RowDefinitions>
 <Border Name="TrailPanel" Grid.Row="0" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="7,0,12,0">
 <DockPanel>
 <Button Name="Back" ToolTip="Back (Alt + Left)"/><Button Name="Up" ToolTip="Parent folder (Alt + Up)"/>
@@ -127,12 +137,12 @@
 <TextBlock Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="{DynamicResource Secondary}"/>
 </Grid>
 <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Line}" Padding="14,10">
-<DockPanel><Button Name="Remove" DockPanel.Dock="Right" Foreground="{DynamicResource Danger}" Background="{DynamicResource DangerTint}"/><Button Name="Reveal" Background="{DynamicResource Glass}" DockPanel.Dock="Right" Margin="0,0,7,0"/><TextBlock Name="ResultCount" VerticalAlignment="Center" Foreground="{DynamicResource Secondary}" TextTrimming="CharacterEllipsis" FontSize="12"/></DockPanel>
+<DockPanel><Button Name="Remove" DockPanel.Dock="Right" Foreground="{DynamicResource Danger}" Background="{DynamicResource DangerTint}"/><Button Name="FileDNA" DockPanel.Dock="Right" Content="File DNA" Padding="9,7" Foreground="{DynamicResource BlueInk}" ToolTip="Find duplicate files and possible revisions" Margin="0,0,4,0"/><Button Name="Reveal" Background="{DynamicResource Glass}" DockPanel.Dock="Right" Margin="0,0,7,0"/><TextBlock Name="ResultCount" VerticalAlignment="Center" Foreground="{DynamicResource Secondary}" TextTrimming="CharacterEllipsis" FontSize="12"/></DockPanel>
 </Border>
 </Grid></Border></Grid>
 <Border Name="InfoPanel" Grid.Row="2" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="25,0"><DockPanel VerticalAlignment="Center"><TextBlock DockPanel.Dock="Right" Name="Drive" FontSize="12" Foreground="{DynamicResource Secondary}"/><TextBlock Name="Status" Foreground="{DynamicResource Secondary}" FontSize="12" TextTrimming="CharacterEllipsis"/></DockPanel></Border>
 <local:ChatFiles x:Name="Library" Grid.RowSpan="3" Visibility="Collapsed"/>
-<local:SpaceDesk x:Name="Desk" Grid.RowSpan="3" Visibility="Collapsed"/></Grid>
+<local:SpaceDesk x:Name="Desk" Grid.RowSpan="3" Visibility="Collapsed"/></Grid></DockPanel>
 <Border Name="AskHost" Grid.Column="2" Visibility="Collapsed" HorizontalAlignment="Right" Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Rim}" BorderThickness="1,0,0,0"/>
 </Grid></Grid></Window>
 

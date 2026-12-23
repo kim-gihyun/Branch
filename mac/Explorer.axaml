@@ -1,0 +1,120 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:local="using:BranchMac" x:Class="BranchMac.Explorer" Title="Branch" Width="1280" Height="820" MinWidth="980" MinHeight="620"
+  FontFamily="avares://Branch/Fonts#Inter Branch 16pt, Inter, Helvetica Neue, Segoe UI" FontSize="13" Background="#0C0E13" Foreground="#F1F3F8">
+  <Window.Styles>
+    <Style Selector="Button">
+      <Setter Property="Foreground" Value="#E5E9F0"/><Setter Property="Padding" Value="12,9"/><Setter Property="CornerRadius" Value="9"/>
+      <Setter Property="BorderThickness" Value="0"/><Setter Property="Background" Value="#37FFFFFF"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="HorizontalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.nav"><Setter Property="Background" Value="Transparent"/><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="Height" Value="36"/></Style>
+    <Style Selector="Button.accent"><Setter Property="Background" Value="#EAF1FF"/><Setter Property="Foreground" Value="#11151C"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <Style Selector="Button.subtle"><Setter Property="Background" Value="#12FFFFFF"/><Setter Property="Foreground" Value="#B9D5FF"/></Style>
+    <Style Selector="Button.danger"><Setter Property="Foreground" Value="#FFB4AD"/><Setter Property="Background" Value="#27F4696B"/></Style>
+    <Style Selector="TextBlock.note"><Setter Property="Foreground" Value="#A8B1C1"/><Setter Property="FontSize" Value="12"/></Style>
+    <Style Selector="TextBlock.caption"><Setter Property="Foreground" Value="#8F9DB2"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="11"/><Setter Property="LetterSpacing" Value="1.4"/><Setter Property="Margin" Value="12,17,0,7"/></Style>
+    <Style Selector="TextBox"><Setter Property="CornerRadius" Value="9"/><Setter Property="BorderThickness" Value="1"/><Setter Property="BorderBrush" Value="#20FFFFFF"/><Setter Property="Background" Value="#12000000"/><Setter Property="Padding" Value="11,8"/></Style>
+    <Style Selector="ListBox"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/></Style>
+    <Style Selector="ListBoxItem"><Setter Property="Padding" Value="8,7"/><Setter Property="Margin" Value="0,1"/><Setter Property="CornerRadius" Value="9"/></Style>
+  </Window.Styles>
+  <Grid>
+    <local:Sky x:Name="Stars" IsHitTestVisible="False"/>
+    <Grid x:Name="Workspace" ColumnDefinitions="172,*">
+      <Border Background="#9811161E" BorderBrush="#1BFFFFFF" BorderThickness="0,0,1,0" Padding="10,17,10,14">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="11,1,0,16" Spacing="9">
+            <PathIcon Data="M3 2 A3 3 0 1 0 3 8 A3 3 0 1 0 3 2 M3 16 A3 3 0 1 0 3 22 A3 3 0 1 0 3 16 M17 8 A3 3 0 1 0 17 14 A3 3 0 1 0 17 8 M4 6 L16 11 L4 18 L4 16 L12 11 L4 8 Z" Foreground="#91B9FF" Width="23" Height="24"/>
+            <TextBlock Text="Branch" FontSize="21" FontWeight="SemiBold"/>
+          </StackPanel>
+          <StackPanel DockPanel.Dock="Bottom" Spacing="7">
+            <Button x:Name="Updates" Classes="nav" Content="Updates" />
+            <Button x:Name="Ask" Classes="accent" Content="Ask Branch" HorizontalAlignment="Stretch"/>
+          </StackPanel>
+          <ScrollViewer><StackPanel Spacing="2">
+            <TextBlock Text="LOCATIONS" Classes="caption"/>
+            <Button x:Name="Mac" Classes="nav" Content="This Mac"/>
+            <Button x:Name="Home" Classes="nav" Content="Home"/>
+            <Button x:Name="Desktop" Classes="nav" Content="Desktop"/>
+            <Button x:Name="Documents" Classes="nav" Content="Documents"/>
+            <Button x:Name="Downloads" Classes="nav" Content="Downloads"/>
+            <Button x:Name="Browse" Classes="nav" Content="Open folder…"/>
+            <TextBlock Text="REVIEW" Classes="caption"/>
+            <Button x:Name="ProjectsTool" Classes="nav" Content="Projects"/>
+            <Button x:Name="FreeTool" Classes="nav" Content="Free up 10 GB"/>
+            <Button x:Name="Largest" Classes="nav" Content="Largest files"/>
+            <Button x:Name="Duplicates" Classes="nav" Content="Duplicates"/>
+            <Button x:Name="Inactive" Classes="nav" Content="Older files"/>
+            <Button x:Name="Outputs" Classes="nav" Content="Chatbot files"/>
+          </StackPanel></ScrollViewer>
+        </DockPanel>
+      </Border>
+      <Grid Grid.Column="1" RowDefinitions="Auto,*,38" Margin="20,15,20,0">
+        <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,14">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <Button x:Name="Up" Classes="subtle" Content="↑" ToolTip.Tip="Parent folder"/>
+            <Button x:Name="Refresh" Classes="subtle" Content="Refresh"/>
+          </StackPanel>
+          <TextBlock Grid.Column="1" x:Name="Location" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="14,0" Foreground="#BDC6D5"/>
+          <TextBox Grid.Column="2" x:Name="Search" Width="235" Watermark="Search this folder" VerticalAlignment="Center" />
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="1.05*,*" ColumnSpacing="18">
+          <Grid RowDefinitions="Auto,*,Auto" Margin="4,15,0,8">
+            <StackPanel Spacing="6">
+              <TextBlock x:Name="TitleText" Text="Storage" FontSize="26" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="Totals" Foreground="#ADBDD4" Text="Reading folders…"/>
+            </StackPanel>
+            <Grid Grid.Row="1" x:Name="MapArea" ClipToBounds="True">
+              <Canvas x:Name="Map"/>
+            </Grid>
+            <TextBlock Grid.Row="2" x:Name="MapHint" Classes="note" TextWrapping="Wrap" Text="Choose a branch to explore its contents."/>
+          </Grid>
+          <Border Grid.Column="1" Background="#C9141922" CornerRadius="16" BorderBrush="#24FFFFFF" BorderThickness="1" Padding="14">
+            <Grid RowDefinitions="Auto,*,Auto">
+              <Grid Margin="6,2,0,10" ColumnDefinitions="*,Auto">
+                <TextBlock x:Name="ListTitle" FontSize="16" FontWeight="SemiBold" Text="Contents" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" x:Name="Sort" Classes="subtle" Content="Size ↓"/>
+              </Grid>
+              <ListBox Grid.Row="1" x:Name="Items">
+                <ListBox.ItemTemplate><DataTemplate>
+                  <Grid ColumnDefinitions="46,*,Auto" ColumnSpacing="9" Height="41">
+                    <Border Background="#163F8DFD" CornerRadius="9" Height="36">
+                      <TextBlock Text="{Binding Kind}" Foreground="#94C0FF" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Text="{Binding Detail}" Foreground="#A8B1C1" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding Size}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                  </Grid>
+                </DataTemplate></ListBox.ItemTemplate>
+              </ListBox>
+              <TextBlock Grid.Row="1" x:Name="Empty" Classes="note" TextWrapping="Wrap" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="15"/>
+              <StackPanel Grid.Row="2" Spacing="9" Margin="0,10,0,0">
+                <TextBlock x:Name="ListHint" TextWrapping="Wrap" Classes="note"/>
+                <WrapPanel>
+                  <Button x:Name="ViewFolder" Classes="subtle" Content="Open" Margin="0,0,6,0"/>
+                  <Button x:Name="FileDNA" Classes="subtle" Content="File DNA" Margin="0,0,6,0"/>
+                  <Button x:Name="Reveal" Classes="subtle" Content="Finder" Margin="0,0,6,0"/>
+                  <Button x:Name="Trash" Classes="danger" Content="Trash…"/>
+                </WrapPanel>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Grid>
+        <TextBlock x:Name="Status" Grid.Row="2" VerticalAlignment="Center" Classes="note" TextTrimming="CharacterEllipsis"/>
+      </Grid>
+    </Grid>
+    <Border x:Name="Shade" IsVisible="False" Background="#96050910" Padding="28">
+      <Border x:Name="Dialog" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="23" Width="530"
+       Background="#FC181D27" CornerRadius="18" BorderBrush="#33FFFFFF" BorderThickness="1" MaxHeight="680">
+        <Grid RowDefinitions="Auto,*">
+          <DockPanel Margin="0,0,0,15">
+            <Button x:Name="CloseDialog" DockPanel.Dock="Right" Classes="subtle" Content="Close"/>
+            <TextBlock x:Name="DialogTitle" FontWeight="SemiBold" FontSize="21" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          </DockPanel>
+          <ScrollViewer Grid.Row="1"><StackPanel x:Name="Panel" Spacing="12"/></ScrollViewer>
+        </Grid>
+      </Border>
+    </Border>
+  </Grid>
+</Window>

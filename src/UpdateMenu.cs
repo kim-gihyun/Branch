@@ -1,24 +1,57 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Threading;
 
 public partial class Main
 {
     string updateLabel = "Updates";
+    Version readyVersion, restartVersion;
     CancellationTokenSource checking;
+    void ShowUpdate(Version version)
+    {
+        readyVersion = version;
+        updateLabel = "Update ready";
+        ReleaseName.Text = $"Branch {version} is ready";
+        UpdateBanner.Visibility = Visibility.Visible;
+        RailSize();
+    }
+    void InstallReadyUpdate()
+    {
+        if (readyVersion == null) return;
+        if (Desk.changing || dialog)
+        {
+            Warn("Finish the active file operation before restarting.");
+            return;
+        }
+        if ((assistant?.HasConversation == true || Desk.IsVisible || Desk.job != null) &&
+            MessageBox.Show(this, "Restarting closes the current chat and storage review. Unsaved drafts and selections will be lost. Restart now?",
+                "Install Branch " + readyVersion, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        if (Desk.changing || dialog) return;
+        restartVersion = readyVersion;
+        Close();
+        if (IsVisible) restartVersion = null;
+    }
     readonly DispatcherTimer updateTimer = new() { Interval = TimeSpan.FromHours(24) };
     void SetupUpdates()
     {
+        InstallUpdate.Click += (_, _) => InstallReadyUpdate();
+        LaterUpdate.Click += (_, _) => UpdateBanner.Visibility = Visibility.Collapsed;
         Updates.Click += (_, _) =>
         {
             bool enabled = UpdateEngine.Automatic;
-            Options(Updates, new[] { $"Branch {UpdateEngine.Current}  ·  Check now", "Automatic updates", "How updates work" }, enabled ? 1 : -1, i =>
+            var labels = new System.Collections.Generic.List<string> {
+                $"Branch {UpdateEngine.Current}  ·  Check now", "Automatic updates", "How updates work"
+            };
+            if (readyVersion != null) labels.Add($"Install {readyVersion} & restart");
+            Options(Updates, labels.ToArray(), enabled ? 1 : -1, i =>
             {
+                if (i == 3) { InstallReadyUpdate(); return; }
                 if (i == 0) { CheckUpdates(true); return; }
                 if (i == 2)
                 {
-                    Warn("Check now downloads the latest signed release from GitHub if available. Automatic updates are on by default. Branch checks GitHub at startup and every 24 hours while open. Uncheck Automatic updates to turn them off. No file list is sent. Reopen Branch to use a downloaded update. Turning off checks keeps installed versions.");
+                    Warn("Branch checks GitHub at startup and every 24 hours unless you turn off automatic updates. Check now downloads a verified release once. Choose Install & restart to use it immediately, or Later to use it next time you open Branch. No file list is sent.");
                     return;
                 }
                 try { UpdateEngine.Automatic = !enabled; }
@@ -47,8 +80,10 @@ public partial class Main
         try
         {
             var next = await Task.Run(() => UpdateEngine.Fetch(timeout.Token), timeout.Token);
-            updateLabel = next == null ? "Updates" : "Update ready";
-            message = next == null ? $"Branch {UpdateEngine.Current} is up to date." : $"Branch {next} is ready. Close and reopen Branch to use it.";
+            timeout.Token.ThrowIfCancellationRequested();
+            if (next != null || readyVersion != null) { ShowUpdate(next ?? readyVersion); return; }
+            updateLabel = "Updates";
+            message = $"Branch {UpdateEngine.Current} is up to date.";
         }
         catch
         {

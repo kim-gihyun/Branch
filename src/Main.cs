@@ -99,6 +99,10 @@ public partial class Main : Window
             }
             else Rows.ContextMenu = null;
         };
+        ProjectsTool.Click += (_, _) => OpenInsights(InsightsWindow.Projects);
+        FreeTool.Click += (_, _) => OpenInsights(InsightsWindow.Goal);
+        FileDNA.Click += (_, _) => OpenInsights(InsightsWindow.DNA, Selected);
+        FileDNA.IsEnabled = false;
         Reveal.Click += (_, _) => { if (Selected != null) Explore(Selected.Full, true); };
         Remove.Click += (_, _) => Recycle(Selected); RecycleFolder.Click += (_, _) => Recycle(current);
         PreviewKeyDown += (_, e) =>
@@ -134,6 +138,14 @@ public partial class Main : Window
         Closed += (_, _) => { scan.Cancel(); query.Cancel(); Unwatch(); };
     }
     void SetMode(int i) { mode = i; ShowList(true); }
+    internal void OpenInsights(int page, Entry item = null, string target = null)
+    {
+        if (Desk.changing || dialog) return;
+        Asset source = item?.Folder == false ? new Asset(item.Full,item.Bytes,item.Stamp) : null;
+        var tool = new InsightsWindow(this,page,source,p=>Explore(p,true),p=>RecordChange(p,null),target);
+        try { dialog=true; tool.ShowDialog(); }
+        finally { dialog=false; }
+    }
     void OpenSelected() { if (Selected is Entry e) { if (e.Folder) Go(e); else Explore(e.Full, true); } }
     void Explore(string path, bool select = false)
     {
@@ -145,6 +157,7 @@ public partial class Main : Window
         var menu = new ContextMenu();
         void Add(string name, Action act) { var m = new MenuItem { Header = name }; m.Click += (_, _) => act(); menu.Items.Add(m); }
         Add("Ask Branch…", () => AskItem(item));
+        if (!item.Folder) Add("File DNA…", () => OpenInsights(InsightsWindow.DNA, item));
         if (item.Folder) Add("Focus folder", () => Go(item));
         if (!item.PC)
         {
@@ -186,7 +199,9 @@ public partial class Main : Window
             Start(e.Full); return;
         }
         if (push && current != null && current != e) history.Push(current.Full);
-        Depart(e); animateNext = true; current = e; if (assistant != null && !Library.IsVisible) AskItem(e); page = 0; zoom = 0; mode = 0; order = 0; Search.Clear(); delay.Stop();
+        Depart(e); animateNext = true; current = e;
+        if (openAskWhenReady || (assistant != null && !Library.IsVisible)) { openAskWhenReady = false; AskItem(e); }
+        page = 0; zoom = 0; mode = 0; order = 0; Search.Clear(); delay.Stop();
         BuildTrail(e);
         View.ScrollToTop(); View.ScrollToLeftEnd();
         Render(); ShowList(true);
@@ -217,6 +232,7 @@ public partial class Main : Window
     static bool CanRecycle(Entry entry) { try { return entry != null && !entry.PC && Bin.Allowed(entry); } catch { return false; } }
     void Actions()
     {
+        FileDNA.IsEnabled = Selected?.Folder == false;
         Reveal.IsEnabled = Selected != null;
         Remove.IsEnabled = CanRecycle(Selected);
         RecycleFolder.IsEnabled = CanRecycle(current);

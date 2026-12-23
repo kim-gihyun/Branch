@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Text.RegularExpressions;
 
-enum Shelf { Copies, Inactive, Downloads, Find }
+enum Shelf { Copies, Inactive, Downloads, Find, Projects, DNA, Goal }
 record LocalQuery(Shelf Tab, string Text = "", int Days = 180)
 {
     public static LocalQuery Parse(string text)
@@ -14,6 +14,10 @@ record LocalQuery(Shelf Tab, string Text = "", int Days = 180)
         bool Has(string pattern) => Regex.IsMatch(q, pattern, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         var quoted = Regex.Match(q, "[\"“]([^\"”]+)[\"”]");
         if (quoted.Success && Has(@"\b(find|search|locate|show|look for)\b")) return new(Shelf.Find, quoted.Groups[1].Value);
+        if(Has(@"^(?:show(?: me)? |open )?(?:my )?(?:project constellations|projects)$"))return new(Shelf.Projects);
+        if(Has(@"^(?:show(?: me)? |open )?(?:file dna|related files|versions of this file)$"))return new(Shelf.DNA);
+        var goal=Regex.Match(q,@"\b(?:free(?: up)?|reclaim|clear|save)\s+(?:at least |about )?(\d+(?:[.,]\d+)?)\s*(?:gb|gigabytes?)\b",RegexOptions.IgnoreCase);
+        if(goal.Success)return new(Shelf.Goal,goal.Groups[1].Value.Replace(',','.'));
         bool copies = Has(@"\b(dupes?|duplicat\w*|redundant files?|identical (files?|copies)|multiple copies|extra copies|same files?)\b");
         bool unused = Has(@"\b(unused|old files?|old downloads?|stale|inactive|rarely|seldom|haven.t (?:been )?(used|opened)|not (?:been )?(?:used|opened)|untouched|forgotten|unopened|no longer|don.t use|never use)\b");
         bool unlikely = Has(@"\b(unlikely|won.t (?:ever )?(use|need)|use again|probably (?:will not|won.t|never)|predict\w* (?:to |future |which )|old (?:installers?|archives?))\b");
@@ -33,6 +37,7 @@ record LocalQuery(Shelf Tab, string Text = "", int Days = 180)
         return new(Shelf.Find, term.Trim('"', '*', ' '));
     }
 }
+#if !BRANCH_MAC && !BRANCH_CHECKS
 public partial class Main
 {
     // Take a stable list of drives on the dispatcher. Search the snapshot on a worker.
@@ -71,3 +76,4 @@ public partial class Main
         };
     }
 }
+#endif

@@ -76,19 +76,19 @@ internal static class UpdateEngine
             if (version != null && version > Current) yield return (folder, version);
         }
     }
-    public static bool LaunchCached()
+    public static bool LaunchCached(Version requested = null)
     {
         try
         {
-            if (!Directory.Exists(Root) || !string.Equals(Path.GetFileName(Environment.ProcessPath), "Branch.exe", StringComparison.OrdinalIgnoreCase)
-                || !string.IsNullOrEmpty(Assembly.GetExecutingAssembly().Location)) return false;
+            if (!Directory.Exists(Root) || (requested == null && !string.IsNullOrEmpty(Assembly.GetExecutingAssembly().Location))) return false;
             foreach (var (folder, v) in Cached().OrderByDescending(item => item.Version))
             {
                 try
                 {
+                    if (requested != null && v != requested) continue;
                     using var file = OpenVerified(folder, v);
                     var psi = new ProcessStartInfo(file.Name) { UseShellExecute = false };
-                    foreach (var arg in Environment.GetCommandLineArgs().Skip(1)) psi.ArgumentList.Add(arg);
+                    if (requested == null) foreach (var arg in Environment.GetCommandLineArgs().Skip(1)) psi.ArgumentList.Add(arg);
                     using var process = Process.Start(psi);
                     if (process != null) return true;
                 }

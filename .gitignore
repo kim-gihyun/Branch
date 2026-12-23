@@ -8,6 +8,11 @@ dist/
 publish/
 *.user
 *.suo
+.DS_Store
+*.app/
+*.p12
+*.mobileprovision
+*.p8
 *.pdb
 *.exe
 *.dll
@@ -16,6 +21,7 @@ publish/
 *.sig
 digests-*.bin*
 agent.txt
+setup-version.txt
 automatic.txt
 *.tmp
 *.log
@@ -33,3 +39,4 @@ desktop.ini
 *.png
 !docs/preview.png
 !docs/confirm.png
+!docs/projects.png

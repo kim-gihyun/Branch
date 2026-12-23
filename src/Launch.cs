@@ -18,6 +18,11 @@ public partial class Main
             window.Show(); window.Activate(); window.Focus();
         })), null, Timeout.Infinite, false);
         app.Run(window);
-        registration.Unregister(null);
+        // Release the single-instance event before starting the verified replacement.
+        using var released = new ManualResetEvent(false);
+        if (registration.Unregister(released)) released.WaitOne(TimeSpan.FromSeconds(2));
+        open.Dispose();
+        if (window.restartVersion != null && !UpdateEngine.LaunchCached(window.restartVersion))
+            MessageBox.Show("The update could not start. Reopen your original Branch shortcut and check for updates again.", "Branch");
     }
 }

@@ -95,6 +95,8 @@ public partial class Main
             Item(b, code, title);
         }
         Item(Trash, "\uE74D", "Recycle Bin"); Item(Choose, "\uE8DA", "Open folder");
+        Item(ProjectsTool, "\uE8A9", "Projects"); ProjectsTool.ToolTip = "Project Constellations";
+        Item(FreeTool, "\uE9CE", "Free up 10 GB"); FreeTool.ToolTip = "Plan a custom cleanup goal";
         Item(StorageTools, "\uE9D9", "Storage review"); StorageTools.ToolTip = "Storage review (Ctrl + K)";
         Item(Chats, "\uE8BD", "Chatbots"); Chats.ToolTip = "Chatbot outputs (Ctrl + J)";
         Item(Updates, "\uE895", updateLabel);
